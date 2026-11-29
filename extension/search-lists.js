@@ -48,6 +48,23 @@ function applyListSearch() {
   if (status.textContent !== message) status.textContent = message;
 }
 
+function findRowSlot(row, branchCounts, { panel, scroller, newList }) {
+  let slot = row;
+  for (let parent = row.parentElement; parent; parent = parent.parentElement) {
+    // Maps can put a clickable row inside a separate layout slot shared by its menu and spacing.
+    if (branchCounts.get(parent) > 1) {
+      if (Array.from(parent.children).some(child => child !== row && branchCounts.get(child) === 1)) {
+        return row;
+      }
+      break;
+    }
+    if (parent === panel || parent === scroller || parent.contains(newList)) break;
+    row = parent;
+    if (parent.childElementCount === 1) slot = parent;
+  }
+  return slot;
+}
+
 function updateListSearch(lists) {
   if (!searchEnabled || !lists || searchPanel !== lists.panel) {
     searchBox?.remove();
@@ -58,17 +75,25 @@ function updateListSearch(lists) {
   }
 
   const { counts, newList, panel } = lists;
+  const branchCounts = new Map();
+  for (const metadata of counts) {
+    for (let branch = metadata; branch; branch = branch.parentElement) {
+      branchCounts.set(branch, (branchCounts.get(branch) ?? 0) + 1);
+      if (branch === panel) break;
+    }
+  }
   searchRows = new Map();
   let firstRow;
   for (const metadata of counts) {
     const row = metadata.closest(listRow) ?? metadata.closest(listControl);
-    if (!row || row === panel || !panel.contains(row) || row.contains(newList)) continue;
-    firstRow ??= row;
+    if (!row || row === panel || branchCounts.get(row) !== 1 || row.contains(newList)) continue;
+    const slot = findRowSlot(row, branchCounts, lists);
+    firstRow ??= slot;
     const title = document.createRange();
     title.setStart(row, 0);
     title.setEndBefore(metadata);
     const text = title.toString().trim();
-    if (text) searchRows.set(row, text.toLowerCase());
+    if (text) searchRows.set(slot, text.toLowerCase());
   }
 
   if (searchBox?.isConnected) return;
