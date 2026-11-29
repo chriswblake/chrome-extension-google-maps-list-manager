@@ -1,5 +1,25 @@
-.gmlm-list-search {
+.gmlm-list-search,
+.gmlm-list-sort {
   margin: 12px 24px 8px;
+}
+
+.gmlm-list-sort summary,
+.gmlm-list-sort button {
+  cursor: pointer;
+}
+
+.gmlm-list-sort ol {
+  padding-inline-start: 20px;
+}
+
+.gmlm-list-sort li {
+  margin-block: 6px;
+}
+
+.gmlm-list-sort select,
+.gmlm-list-sort button {
+  margin-inline-end: 4px;
+  font: inherit;
 }
 
 .gmlm-list-search input {

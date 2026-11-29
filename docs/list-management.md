@@ -13,3 +13,17 @@ The list management toolbar sits below **New List** in the Google Maps left pane
 2. In Google Maps, open **Saved > Lists**.
 3. Type part of a title in the **Search list titles** box.
 4. Clear the box to show all lists again.
+
+## Sort lists
+
+Sort by title, prefix, or label without changing your saved lists. Sorting works with Search and is off by default.
+
+- **Prefix** uses the first `:` or `/` outside brackets. **Label** uses the first bracketed label. Lists without the selected prefix or label sort last for that rule.
+- Rules run from top to bottom. They reset when you close **Saved** or refresh Maps. If grouping is on, rules apply within each group.
+
+1. Turn on **Sort lists** in the [toolbar popup](settings-panel.md) or [Options](settings-page.md).
+2. In **Saved > Lists**, open **Sort**. Add a rule and choose **Title**, **Prefix**, or **Label**, then choose ascending or descending.
+3. Add another rule to break ties. For example, sort by prefix ascending, then by title descending.
+4. Remove all rules to restore the original order.
+
+![Sorting by prefix ascending and title descending](images/sort-lists.png)

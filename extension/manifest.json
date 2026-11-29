@@ -24,7 +24,7 @@
         "https://www.google.com/maps?*",
         "https://www.google.com/maps/*"
       ],
-      "js": ["search-lists.js", "count-lists.js"],
+      "js": ["search-lists.js", "sort-lists.js", "count-lists.js"],
       "css": ["search-lists.css"],
       "run_at": "document_idle"
     }

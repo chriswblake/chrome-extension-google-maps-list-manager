@@ -6,11 +6,13 @@
     <style>
       body { min-width: 240px; margin: 16px; font: 14px system-ui, sans-serif; color-scheme: light dark; }
       h1 { font-size: 16px; }
+      label { display: block; margin-block: 8px; }
     </style>
   </head>
   <body>
     <h1>List management</h1>
-    <label><input id="search-list-titles" type="checkbox" disabled> Search list titles</label>
+    <label><input data-setting="searchListTitles" type="checkbox" disabled> Search list titles</label>
+    <label><input data-setting="sortLists" type="checkbox" disabled> Sort lists</label>
     <p id="settings-error" role="status" hidden></p>
     <script src="settings.js"></script>
   </body>

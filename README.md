@@ -5,6 +5,7 @@
 ## List Management
 
 - [x] Add an open text "Search" box above the list. Searches titles.
+- [x]  Sort lists - Apply 1 or more layers of sorting. Example: `by prefix (asc) then alphabetically (desc)`
 
 ## Contributing
 
