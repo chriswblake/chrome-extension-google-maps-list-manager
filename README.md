@@ -4,7 +4,7 @@
 
 ## List Management
 
-- [x] Search list titles as you type in **Saved > Lists**. Turn it on in the extension popup or **Options**.
+- [x] Add an open text "Search" box above the list. Searches titles.
 
 ## Contributing
 
