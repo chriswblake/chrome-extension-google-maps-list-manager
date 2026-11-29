@@ -102,9 +102,11 @@ function scheduleCount() {
     showUnfilteredLists();
     const lists = readLists();
     const count = lists?.counts.size ?? null;
-    const rows = readListRows(lists);
-    updateListSearch(lists, rows);
-    updateListSort(lists, rows);
+    if (listViewReady) {
+      const rows = readListRows(lists);
+      updateListSearch(lists, rows);
+      updateListSort(lists, rows);
+    }
     loadMoreLists(lists?.scroller ?? null, count);
     if (preload?.restoreFrame === undefined) applyListSearch();
     if (count === lastCount) return;
@@ -128,5 +130,6 @@ observer.observe(document.body, {
   attributeFilter: ['aria-label', 'class', 'hidden', 'style']
 });
 scheduleCount();
+void loadListViewState();
 void watchListSearchSetting();
 void watchListSortSetting();

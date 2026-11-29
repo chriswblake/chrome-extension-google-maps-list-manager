@@ -115,7 +115,11 @@ function updateListSearch(lists, rows) {
   input.type = 'search';
   input.placeholder = 'Search list titles';
   input.setAttribute('aria-label', 'Search list titles');
-  input.addEventListener('input', scheduleCount);
+  input.value = typeof listViewState.search === 'string' ? listViewState.search : '';
+  input.addEventListener('input', () => {
+    void saveListViewState('search', input.value);
+    scheduleCount();
+  });
   const status = document.createElement('div');
   status.setAttribute('role', 'status');
   searchBox.append(input, status);

@@ -26,8 +26,14 @@ function sortSelect(label, options) {
   const select = document.createElement('select');
   select.setAttribute('aria-label', label);
   for (const [value, text] of Object.entries(options)) select.add(new Option(text, value));
-  select.addEventListener('change', scheduleCount);
   return select;
+}
+
+function readSortRules(box) {
+  return Array.from(box.querySelectorAll('li'), rule => {
+    const [field, direction] = rule.querySelectorAll('select');
+    return [field.value, direction.value];
+  });
 }
 
 function matchListSortStyle(newList) {
@@ -54,17 +60,24 @@ function createListSort(anchor) {
   summary.textContent = 'Sort';
   const rules = document.createElement('ol');
   const add = document.createElement('button');
-  const rulesChanged = () => {
+  const updateSummary = () => {
     const count = rules.childElementCount;
     summary.textContent = count ? `Sort (${count})` : 'Sort';
+  };
+  const rulesChanged = () => {
+    updateSummary();
+    void saveListViewState('sort', readSortRules(box));
     scheduleCount();
   };
   add.type = 'button';
   add.textContent = 'Add sort rule';
-  add.addEventListener('click', () => {
+  const appendRule = (sortBy, order) => {
     const rule = document.createElement('li');
     const field = sortSelect('Sort by', sortFields);
     const direction = sortSelect('Sort direction', { asc: 'Ascending', desc: 'Descending' });
+    field.value = sortBy;
+    direction.value = order;
+    rule.addEventListener('change', rulesChanged);
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.textContent = 'Remove';
@@ -76,9 +89,20 @@ function createListSort(anchor) {
     });
     rule.append(field, direction, remove);
     rules.append(rule);
-    field.focus();
+    return field;
+  };
+  add.addEventListener('click', () => {
+    appendRule('title', 'asc').focus();
     rulesChanged();
   });
+  if (Array.isArray(listViewState.sort)) {
+    for (const savedRule of listViewState.sort) {
+      if (!Array.isArray(savedRule)) continue;
+      const [field, order] = savedRule;
+      if (Object.hasOwn(sortFields, field) && (order === 'asc' || order === 'desc')) appendRule(field, order);
+    }
+  }
+  updateSummary();
   box.append(summary, rules, add);
   anchor.before(box);
   return box;
@@ -133,10 +157,7 @@ function updateListSort(lists, rows) {
   }
   matchListSortStyle(lists.newList);
 
-  const rules = Array.from(sortBox.querySelectorAll('li'), rule => {
-    const [field, direction] = rule.querySelectorAll('select');
-    return [field.value, direction.value === 'desc' ? -1 : 1];
-  });
+  const rules = readSortRules(sortBox);
   if (!rules.length) {
     restoreListOrder();
     return;
@@ -164,7 +185,7 @@ function updateListSort(lists, rows) {
         const right = keys.get(b)[field];
         if (Boolean(left) !== Boolean(right)) return left ? -1 : 1;
         const comparison = sortCollator.compare(left, right);
-        if (comparison) return direction * comparison;
+        if (comparison) return direction === 'desc' ? -comparison : comparison;
       }
       return 0;
     });

@@ -31,6 +31,42 @@ chrome.runtime.onInstalled.addListener(async () => {
   }
 });
 
+function listViewKey(tabId) {
+  return `saved-view:${tabId}`;
+}
+
+chrome.tabs.onRemoved.addListener(async tabId => {
+  try {
+    await chrome.storage.session.remove(listViewKey(tabId));
+  } catch {
+    console.debug('Could not clear the closed tab’s Saved view.');
+  }
+});
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (!['get-list-view', 'set-list-view'].includes(message?.type) ||
+      sender.tab?.id === undefined || sender.frameId !== 0 ||
+      !/^https:\/\/www\.google\.com\/maps(?:[/?#]|$)/.test(sender.url ?? '')) return;
+
+  const key = listViewKey(sender.tab.id);
+  (async () => {
+    try {
+      if (message.type === 'get-list-view') {
+        const values = await chrome.storage.session.get(key);
+        sendResponse(values[key] ?? null);
+      } else {
+        const state = message.state;
+        if (!state || typeof state !== 'object' || Array.isArray(state)) return sendResponse(false);
+        await chrome.storage.session.set({ [key]: state });
+        sendResponse(true);
+      }
+    } catch {
+      sendResponse(null);
+    }
+  })();
+  return true;
+});
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const tabId = sender.tab?.id;
   const count = message?.count;
