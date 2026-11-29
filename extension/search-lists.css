@@ -12,8 +12,9 @@
 .gmlm-list-sort button,
 .gmlm-list-sort select {
   box-sizing: border-box;
+  min-block-size: 36px;
   padding: 8px 12px;
-  border: 1px solid currentColor;
+  border: 1px solid #819498;
   border-radius: var(--gmlm-sort-radius, 24px);
   background-color: transparent;
   color: inherit;
@@ -24,14 +25,35 @@
 .gmlm-list-sort summary,
 .gmlm-list-sort > button {
   border-color: transparent;
-  background-color: var(--gmlm-sort-fill);
-  color: var(--gmlm-sort-ink);
-  font-weight: var(--gmlm-sort-weight);
+  background-color: var(--gmlm-sort-fill, #cef4fa);
+  color: var(--gmlm-sort-ink, #004952);
+  font-weight: var(--gmlm-sort-weight, 600);
 }
 
 .gmlm-list-sort summary {
-  padding: 10px 16px;
-  list-style-position: inside;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 40px;
+  padding-inline: 16px;
+  list-style: none;
+}
+
+.gmlm-list-sort summary::-webkit-details-marker {
+  display: none;
+}
+
+.gmlm-list-sort summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.gmlm-list-sort[open] summary::after {
+  transform: rotate(225deg);
 }
 
 .gmlm-list-sort ol {
@@ -42,6 +64,11 @@
 .gmlm-list-sort li > * {
   margin: 3px 4px 3px 0;
   max-inline-size: 100%;
+}
+
+.gmlm-list-sort li button {
+  border-color: transparent;
+  color: var(--gmlm-sort-ink, #006d78);
 }
 
 .gmlm-list-sort :is(summary, button, select):focus-visible {

@@ -32,13 +32,15 @@ function sortSelect(label, options) {
 
 function matchListSortStyle(newList) {
   const nativeStyle = getComputedStyle(newList);
+  // Maps can paint the button on a different layer, leaving its clickable element transparent.
+  const hasFill = !/^(?:transparent|rgba\(.*,\s*0\))$/.test(nativeStyle.backgroundColor);
   const styles = {
-    '--gmlm-sort-fill': nativeStyle.backgroundColor,
-    '--gmlm-sort-ink': nativeStyle.color,
-    '--gmlm-sort-radius': nativeStyle.borderRadius,
+    '--gmlm-sort-fill': hasFill ? nativeStyle.backgroundColor : '',
+    '--gmlm-sort-ink': hasFill ? nativeStyle.color : '',
+    '--gmlm-sort-radius': /[1-9]/.test(nativeStyle.borderRadius) ? nativeStyle.borderRadius : '',
     '--gmlm-sort-font': nativeStyle.fontFamily,
     '--gmlm-sort-size': nativeStyle.fontSize,
-    '--gmlm-sort-weight': nativeStyle.fontWeight
+    '--gmlm-sort-weight': hasFill ? nativeStyle.fontWeight : ''
   };
   for (const [name, value] of Object.entries(styles)) {
     if (sortBox.style.getPropertyValue(name) !== value) sortBox.style.setProperty(name, value);
