@@ -31,13 +31,21 @@ chrome.runtime.onInstalled.addListener(async () => {
   }
 });
 
-function listViewKey(tabId) {
-  return `saved-view:${tabId}`;
+const listViewFields = {
+  search: value => typeof value === 'string',
+  sort: value => Array.isArray(value) && value.every(rule =>
+    Array.isArray(rule) && rule.length === 2 &&
+    ['title', 'prefix', 'label'].includes(rule[0]) && ['asc', 'desc'].includes(rule[1])
+  )
+};
+
+function listViewKeys(tabId) {
+  return Object.keys(listViewFields).map(field => [field, `saved-view:${tabId}:${field}`]);
 }
 
 chrome.tabs.onRemoved.addListener(async tabId => {
   try {
-    await chrome.storage.session.remove(listViewKey(tabId));
+    await chrome.storage.session.remove(listViewKeys(tabId).map(([, key]) => key));
   } catch {
     console.debug('Could not clear the closed tab’s Saved view.');
   }
@@ -48,16 +56,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       sender.tab?.id === undefined || sender.frameId !== 0 ||
       !/^https:\/\/www\.google\.com\/maps(?:[/?#]|$)/.test(sender.url ?? '')) return;
 
-  const key = listViewKey(sender.tab.id);
+  const keys = listViewKeys(sender.tab.id);
   (async () => {
     try {
       if (message.type === 'get-list-view') {
-        const values = await chrome.storage.session.get(key);
-        sendResponse(values[key] ?? null);
+        const values = await chrome.storage.session.get(keys.map(([, key]) => key));
+        sendResponse(Object.fromEntries(keys.map(([field, key]) => [field, values[key] ?? null])));
       } else {
-        const state = message.state;
-        if (!state || typeof state !== 'object' || Array.isArray(state)) return sendResponse(false);
-        await chrome.storage.session.set({ [key]: state });
+        const entry = keys.find(([field]) => field === message.field);
+        if (!entry || !listViewFields[entry[0]](message.value)) return sendResponse(false);
+        await chrome.storage.session.set({ [entry[1]]: message.value });
         sendResponse(true);
       }
     } catch {
