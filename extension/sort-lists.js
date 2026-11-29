@@ -30,6 +30,21 @@ function sortSelect(label, options) {
   return select;
 }
 
+function matchListSortStyle(newList) {
+  const nativeStyle = getComputedStyle(newList);
+  const styles = {
+    '--gmlm-sort-fill': nativeStyle.backgroundColor,
+    '--gmlm-sort-ink': nativeStyle.color,
+    '--gmlm-sort-radius': nativeStyle.borderRadius,
+    '--gmlm-sort-font': nativeStyle.fontFamily,
+    '--gmlm-sort-size': nativeStyle.fontSize,
+    '--gmlm-sort-weight': nativeStyle.fontWeight
+  };
+  for (const [name, value] of Object.entries(styles)) {
+    if (sortBox.style.getPropertyValue(name) !== value) sortBox.style.setProperty(name, value);
+  }
+}
+
 function createListSort(anchor) {
   const box = document.createElement('details');
   box.className = 'gmlm-list-sort';
@@ -114,6 +129,7 @@ function updateListSort(lists, rows) {
     sortBox = createListSort(anchor);
     sortPanel = lists.panel;
   }
+  matchListSortStyle(lists.newList);
 
   const rules = Array.from(sortBox.querySelectorAll('li'), rule => {
     const [field, direction] = rule.querySelectorAll('select');
