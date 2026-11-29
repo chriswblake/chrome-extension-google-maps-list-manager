@@ -81,11 +81,9 @@ function loadMoreLists(scroller, count) {
   if (run.restoreFrame === undefined) run.originalTop = scroller.scrollTop;
   else cancelAnimationFrame(run.restoreFrame);
 
-  // Give Maps a rendering cycle to see the bottom before returning, without waiting for the batch.
+  // Intersection observers can see this frame; scroll events run before the next animation frame callback.
   scroller.scrollTo({ top: height, behavior: 'instant' });
-  run.restoreFrame = requestAnimationFrame(() => {
-    run.restoreFrame = requestAnimationFrame(() => finishScroll(run, true));
-  });
+  run.restoreFrame = requestAnimationFrame(() => finishScroll(run, true));
 }
 
 let framePending = false;
