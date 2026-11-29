@@ -1,4 +1,4 @@
-const placeCount = /^(?:(?:Private|Public|Shared)\s*[·•]\s*)?\d[\d,]*\s+places?$/i;
+const placeCount = /^(?:Private|Public|Shared)\s*[·•]\s*\d[\d,]*\s+places?$/i;
 const listPanel = '[role="tabpanel"], [role="main"], main';
 
 function isVisible(element) {

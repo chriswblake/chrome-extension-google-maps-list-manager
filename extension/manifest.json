@@ -7,7 +7,8 @@
   "permissions": ["declarativeContent"],
   "action": {
     "default_title": "Google Maps List Manager Demo",
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_state": "disabled"
   },
   "background": {
     "service_worker": "background.js"

@@ -1,6 +1,5 @@
 chrome.runtime.onInstalled.addListener(async () => {
   try {
-    await chrome.action.disable();
     const rules = chrome.declarativeContent.onPageChanged;
     await new Promise((resolve, reject) => {
       rules.removeRules(undefined, () => {
