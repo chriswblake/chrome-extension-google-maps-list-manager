@@ -1,6 +1,5 @@
 const placeCount = /^(?:Private|Public|Shared)\s*[·•]\s*\d[\d,]*\s+places?$/i;
 const listPanel = '[role="tabpanel"], [role="main"], main';
-const loadQuietMs = 3000;
 
 function isVisible(element) {
   return element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible';
@@ -41,11 +40,10 @@ function findScroller(entry) {
 
 let preload;
 
-function finishPreload(run, restore) {
-  if (run.timer === undefined) return;
-  clearTimeout(run.timer);
-  run.timer = undefined;
-  run.interaction.abort();
+function finishScroll(run, restore) {
+  if (run.restoreFrame === undefined) return;
+  cancelAnimationFrame(run.restoreFrame);
+  run.restoreFrame = undefined;
   if (restore && run.scroller.isConnected) {
     run.scroller.scrollTo({ top: run.originalTop, behavior: 'instant' });
   }
@@ -53,19 +51,23 @@ function finishPreload(run, restore) {
 
 function loadMoreLists(scroller, count) {
   if (preload?.scroller !== scroller) {
-    if (preload) finishPreload(preload, true);
+    if (preload) {
+      finishScroll(preload, true);
+      preload.interaction.abort();
+    }
     preload = undefined;
   }
   if (!scroller || preload?.cancelled) return;
 
   const height = scroller.scrollHeight;
   if (preload?.height === height && preload.count === count) return;
-  if (!preload || preload.timer === undefined) {
-    const run = { scroller, originalTop: scroller.scrollTop, interaction: new AbortController() };
+  if (!preload) {
+    const run = { scroller, interaction: new AbortController() };
     const cancel = event => {
       if (!event.isTrusted) return;
       run.cancelled = true;
-      finishPreload(run, false);
+      finishScroll(run, false);
+      run.interaction.abort();
     };
     for (const type of ['wheel', 'touchstart', 'pointerdown']) {
       scroller.addEventListener(type, cancel, { capture: true, passive: true, signal: run.interaction.signal });
@@ -76,10 +78,14 @@ function loadMoreLists(scroller, count) {
   const run = preload;
   run.height = height;
   run.count = count;
-  clearTimeout(run.timer);
-  run.timer = setTimeout(() => finishPreload(run, true), loadQuietMs);
-  // Each added batch can move Maps' lazy-load trigger farther down the pane.
+  if (run.restoreFrame === undefined) run.originalTop = scroller.scrollTop;
+  else cancelAnimationFrame(run.restoreFrame);
+
+  // Give Maps a rendering cycle to see the bottom before returning, without waiting for the batch.
   scroller.scrollTo({ top: height, behavior: 'instant' });
+  run.restoreFrame = requestAnimationFrame(() => {
+    run.restoreFrame = requestAnimationFrame(() => finishScroll(run, true));
+  });
 }
 
 let framePending = false;
