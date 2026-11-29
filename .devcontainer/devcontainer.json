@@ -1,0 +1,35 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the
+// README at: https://github.com/devcontainers/templates/tree/main/src/alpine
+{
+	"name": "google-maps-list-manager",
+	"image": "mcr.microsoft.com/devcontainers/base:jammy",
+
+	"features": {
+    // Languages
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": "24",
+      "npmVersion": "lts"
+    },
+
+    // Tooling
+    "ghcr.io/devcontainers/features/github-cli:1": {
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/copilot-cli:1": {
+      "version": "latest"
+    }
+  },
+
+	"customizations": {
+    "vscode": {
+      "extensions": [
+        "esbenp.prettier-vscode",
+				"bierner.github-markdown-preview",
+        "yahyabatulu.vscode-markdown-alert"
+      ]
+    }
+  },
+
+	"postCreateCommand": ".devcontainer/post-create.sh"
+
+}
