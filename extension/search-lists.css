@@ -1,0 +1,31 @@
+.gmlm-list-search {
+  margin: 12px 24px 8px;
+}
+
+.gmlm-list-search input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid #819498;
+  border-radius: 24px;
+  background-color: rgba(0, 119, 131, 0.06);
+  color: inherit;
+  font: inherit;
+}
+
+.gmlm-list-search input:focus {
+  border-color: #007783;
+  outline: 2px solid #007783;
+  outline-offset: 1px;
+}
+
+.gmlm-list-search input::-webkit-search-cancel-button {
+  filter: grayscale(1);
+  cursor: pointer;
+}
+
+.gmlm-list-search [role="status"]:empty,
+[data-gmlm-search-hidden] {
+  display: none !important;
+}

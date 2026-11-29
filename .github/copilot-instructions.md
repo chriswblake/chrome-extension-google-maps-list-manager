@@ -8,6 +8,7 @@ A typical workflow is like this:
 2. Agent reviews proposal and determines if it is minor or major.
   - If minor, direct changes are made.
   - If major, the necessary documentation / README is updated first.
+  - Technical details and any detailed implementation information go in the .temp folder, not in the documentation.
 3. Agent confirms documentation is correct.
 4. Implementation of the change is carried out based on the approved documentation.
 

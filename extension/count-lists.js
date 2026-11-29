@@ -25,7 +25,7 @@ function readLists() {
       if (counts.delete(parent)) break;
     }
   }
-  return { count: counts.size, scroller: findScroller(Array.from(counts).pop()) };
+  return { counts, newList, panel, scroller: findScroller(Array.from(counts).pop()) };
 }
 
 function findScroller(entry) {
@@ -70,6 +70,7 @@ function loadMoreLists(scroller, count) {
       run.cancelled = true;
       finishScroll(run, false);
       run.interaction.abort();
+      scheduleCount();
     };
     for (const type of ['wheel', 'touchstart', 'pointerdown']) {
       scroller.addEventListener(type, cancel, { capture: true, passive: true, signal: run.interaction.signal });
@@ -84,7 +85,10 @@ function loadMoreLists(scroller, count) {
   // Intersection observers can see this frame; scroll events run before the next animation frame callback.
   scroller.scrollTo({ top: scroller.scrollHeight, behavior: 'instant' });
   lastProbe = { view, count };
-  run.restoreFrame = requestAnimationFrame(() => finishScroll(run, true));
+  run.restoreFrame = requestAnimationFrame(() => {
+    finishScroll(run, true);
+    applyListSearch();
+  });
 }
 
 let framePending = false;
@@ -95,9 +99,12 @@ function scheduleCount() {
   framePending = true;
   requestAnimationFrame(async () => {
     framePending = false;
+    showUnfilteredLists();
     const lists = readLists();
-    const count = lists?.count ?? null;
+    const count = lists?.counts.size ?? null;
+    updateListSearch(lists);
     loadMoreLists(lists?.scroller ?? null, count);
+    if (preload?.restoreFrame === undefined) applyListSearch();
     if (count === lastCount) return;
     lastCount = count;
     try {
@@ -119,3 +126,4 @@ observer.observe(document.body, {
   attributeFilter: ['aria-label', 'class', 'hidden', 'style']
 });
 scheduleCount();
+void watchListSearchSetting();
