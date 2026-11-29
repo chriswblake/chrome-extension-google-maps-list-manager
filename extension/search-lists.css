@@ -1,0 +1,19 @@
+.gmlm-list-search {
+  margin: 8px 16px;
+}
+
+.gmlm-list-search input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid currentColor;
+  border-radius: 16px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.gmlm-list-search [role="status"]:empty,
+[data-gmlm-search-hidden] {
+  display: none !important;
+}

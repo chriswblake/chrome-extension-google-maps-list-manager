@@ -2,10 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <title>Google Maps List Manager Demo</title>
+    <title>Google Maps List Manager Settings</title>
     <style>
-      body { width: 240px; height: 120px; margin: 0; }
+      body { min-width: 240px; margin: 16px; font: 14px system-ui, sans-serif; color-scheme: light dark; }
+      h1 { font-size: 16px; }
     </style>
   </head>
-  <body></body>
+  <body>
+    <h1>List management</h1>
+    <label><input id="search-list-titles" type="checkbox" disabled> Search list titles</label>
+    <p id="settings-error" role="status" hidden></p>
+    <script src="settings.js"></script>
+  </body>
 </html>
