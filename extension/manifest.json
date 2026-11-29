@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Google Maps List Manager Demo",
+  "version": "0.1.0",
+  "description": "Development demo that counts saved lists displayed in Google Maps.",
+  "minimum_chrome_version": "97",
+  "permissions": ["declarativeContent"],
+  "action": {
+    "default_title": "Google Maps List Manager Demo",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.google.com/maps",
+        "https://www.google.com/maps?*",
+        "https://www.google.com/maps/*"
+      ],
+      "js": ["count-lists.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
