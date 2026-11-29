@@ -39,6 +39,8 @@ function findScroller(entry) {
 }
 
 let preload;
+// Closing Saved can discard the scroller without discarding the loaded lists.
+let lastProbe;
 
 function finishScroll(run, restore) {
   if (run.restoreFrame === undefined) return;
@@ -59,8 +61,8 @@ function loadMoreLists(scroller, count) {
   }
   if (!scroller || preload?.cancelled) return;
 
-  const height = scroller.scrollHeight;
-  if (preload?.height === height && preload.count === count) return;
+  const view = location.pathname + location.search;
+  if (lastProbe?.view === view && lastProbe.count === count) return;
   if (!preload) {
     const run = { scroller, interaction: new AbortController() };
     const cancel = event => {
@@ -76,13 +78,12 @@ function loadMoreLists(scroller, count) {
   }
 
   const run = preload;
-  run.height = height;
-  run.count = count;
   if (run.restoreFrame === undefined) run.originalTop = scroller.scrollTop;
   else cancelAnimationFrame(run.restoreFrame);
 
   // Intersection observers can see this frame; scroll events run before the next animation frame callback.
-  scroller.scrollTo({ top: height, behavior: 'instant' });
+  scroller.scrollTo({ top: scroller.scrollHeight, behavior: 'instant' });
+  lastProbe = { view, count };
   run.restoreFrame = requestAnimationFrame(() => finishScroll(run, true));
 }
 
