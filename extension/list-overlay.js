@@ -149,13 +149,13 @@ function isListMenu(control) {
 
 function snapshotOverlayRows(rows) {
   const existing = new Map(cachedRows.map(entry => [entry.source, entry]));
-  const showLabels = labelsEnabled;
+  const styles = labelsEnabled ? labelStyles : null;
   return Array.from(rows, ([source, { title, titleRange }]) => {
     const signature = source.innerHTML;
     const previous = existing.get(source);
-    const reuse = previous?.signature === signature && previous.showLabels === showLabels;
+    const reuse = previous?.signature === signature && previous.styles === styles;
     const clone = reuse ? previous.clone : makeOverlayRow(source);
-    const labelChips = reuse ? previous.labelChips : showLabels && renderListLabels(source, clone, titleRange);
+    const labelChips = reuse ? previous.labelChips : styles && renderListLabels(source, clone, titleRange, styles);
     const controls = listRowControls(source);
     let menuControl;
     for (const [index, control] of listRowControls(clone).entries()) {
@@ -164,7 +164,7 @@ function snapshotOverlayRows(rows) {
       if (menu) menuControl = control;
       overlaySources.set(control, { control: controls[index], row: source, menu });
     }
-    return { source, title, signature, showLabels, clone, labelChips, menuControl, group: source.parentElement };
+    return { source, title, signature, styles, clone, labelChips, menuControl, group: source.parentElement };
   });
 }
 

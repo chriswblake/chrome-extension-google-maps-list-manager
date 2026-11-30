@@ -2,19 +2,69 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Google Maps List Manager Settings</title>
-    <style>
-      body { min-width: 240px; margin: 16px; font: 14px system-ui, sans-serif; color-scheme: light dark; }
-      h1 { font-size: 16px; }
-      label { display: block; margin-block: 8px; }
-    </style>
+    <link rel="stylesheet" href="settings.css">
+    <link rel="stylesheet" href="label-chips.css">
   </head>
   <body>
-    <h1>List management</h1>
-    <label><input data-setting="searchListTitles" type="checkbox" disabled> Search list titles</label>
-    <label><input data-setting="sortLists" type="checkbox" disabled> Sort lists</label>
-    <label><input data-setting="showListLabels" type="checkbox" disabled> Show list labels</label>
-    <p id="settings-error" role="status" hidden></p>
+    <main>
+      <header>
+        <h1>Google Maps List Manager</h1>
+        <p>Extension settings</p>
+      </header>
+      <div class="settings-layout">
+        <nav aria-label="Settings sections">
+          <button type="button" aria-controls="list-management" aria-pressed="true">List management</button>
+          <button type="button" aria-controls="label-styling" aria-pressed="false">Label styling</button>
+        </nav>
+        <section class="settings-card" id="list-management" aria-labelledby="list-management-title">
+          <h2 id="list-management-title">List management</h2>
+          <label class="tool-setting">
+            <span><strong>Search list titles</strong><small>Show Search in the Lists toolbar.</small></span>
+            <input data-setting="searchListTitles" type="checkbox" aria-label="Search list titles" disabled>
+          </label>
+          <label class="tool-setting">
+            <span><strong>Sort lists</strong><small>Show sort controls in the Lists toolbar.</small></span>
+            <input data-setting="sortLists" type="checkbox" aria-label="Sort lists" disabled>
+          </label>
+          <label class="tool-setting">
+            <span><strong>Show list labels</strong><small>Show bracketed text as chips beside list names.</small></span>
+            <input data-setting="showListLabels" type="checkbox" aria-label="Show list labels" disabled>
+          </label>
+        </section>
+        <section class="settings-card" id="label-styling" aria-labelledby="label-styling-title" hidden>
+          <h2 id="label-styling-title">Label style rules</h2>
+          <p>First matching rule wins. Use <code>*</code> to match any text.</p>
+          <table class="label-rules" aria-label="Label style rules">
+            <thead>
+              <tr><th scope="col">Pattern</th><th scope="col">Chip color</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+            </thead>
+            <tbody id="label-rules"></tbody>
+          </table>
+          <button id="add-label-rule" type="button" disabled>Add rule</button>
+          <div class="label-preview" aria-label="Preview"><strong>Preview:</strong><span id="label-preview"></span></div>
+        </section>
+      </div>
+      <p id="settings-error" role="status" hidden></p>
+    </main>
+    <template id="label-rule">
+      <tr>
+        <td><input aria-label="Pattern" name="pattern" type="text" placeholder="city:*"></td>
+        <td><label class="chip-color"><input aria-label="Chip color" name="color" type="color"><span aria-hidden="true"></span></label></td>
+        <td>
+          <details class="rule-actions">
+            <summary aria-label="Rule actions" title="Rule actions">&hellip;</summary>
+            <div>
+              <button type="button" data-action="up">Move up</button>
+              <button type="button" data-action="down">Move down</button>
+              <button type="button" data-action="remove">Remove</button>
+            </div>
+          </details>
+        </td>
+      </tr>
+    </template>
+    <script src="label-rules.js"></script>
     <script src="settings.js"></script>
   </body>
 </html>

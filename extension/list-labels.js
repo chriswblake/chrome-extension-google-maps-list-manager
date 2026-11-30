@@ -1,29 +1,24 @@
 let labelsEnabled = false;
+let labelStyles = [];
 
 async function watchListLabelSettings() {
-  const setEnabled = value => {
-    labelsEnabled = value === true;
-    scheduleCount();
-  };
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes.showListLabels) setEnabled(changes.showListLabels.newValue);
+    if (area !== 'local' || (!changes.showListLabels && !changes.labelStyleRules)) return;
+    if (changes.showListLabels) labelsEnabled = changes.showListLabels.newValue === true;
+    if (changes.labelStyleRules) labelStyles = compileLabelStyles(changes.labelStyleRules.newValue);
+    scheduleCount();
   });
   try {
-    const { showListLabels } = await chrome.storage.local.get('showListLabels');
-    setEnabled(showListLabels);
+    const { showListLabels, labelStyleRules } = await chrome.storage.local.get(['showListLabels', 'labelStyleRules']);
+    labelsEnabled = showListLabels === true;
+    labelStyles = compileLabelStyles(labelStyleRules);
+    scheduleCount();
   } catch (error) {
     console.debug('Could not load list label settings.', error);
   }
 }
 
-function makeLabelChip(label) {
-  const chip = document.createElement('span');
-  chip.className = 'gmlm-label-chip';
-  chip.textContent = label;
-  return chip;
-}
-
-function renderListLabels(source, clone, titleRange) {
+function renderListLabels(source, clone, titleRange, styles) {
   const text = titleRange.toString();
   const labels = Array.from(text.matchAll(/\[([^[\]]+)\]/g)).filter(match => match[1].trim());
   if (!labels.length) return;
@@ -83,7 +78,7 @@ function renderListLabels(source, clone, titleRange) {
   }
   const chips = document.createElement('span');
   chips.className = 'gmlm-label-chips';
-  chips.append(...labels.map(match => makeLabelChip(match[1].trim())));
+  chips.append(...labels.map(match => makeLabelChip(match[1].trim(), styles)));
   line.classList.add('gmlm-list-title-line');
   line.append(title, chips);
   return chips;
