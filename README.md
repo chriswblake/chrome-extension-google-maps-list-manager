@@ -8,9 +8,11 @@ A toolbar is placed in the **Lists** area between the `+ New List` button and th
 Each can be enabled/disabled in the settings.
 
 - [x] Add an open text "Search" box above the list. Searches titles.
-- [x] Treat text in brackets as labels. Example: `List Name [food][c:okinawa]`
+- [x] Treat text in brackets as labels. Example: `List Name [food][okinawa]`
   - Show labels as separate chips beside the list name. Keep the saved title unchanged.
-  - Set chip colors, icons, and text visibility with exact or wildcard rules. For example, `food/noodles` can show only a noodles icon, and `c:*` styles `[c:okinawa]` as `okinawa`.
+  - Set chip colors, icons, and text visibility with exact or wildcard rules. For example, `food` could show a fork icon with text, but `food/noodles` show just a noodles icon.
+  - Configure label prefix separators and let each rule hide the prefix on its chips. Default separators: `:` and `/`.
+
 - [x]  Sort lists - Apply 1 or more layers of sorting. Example: `by prefix (asc) then alphabetically (desc)`
   - Alphabetically, asc/desc
   - By Prefix, asc/desc
