@@ -42,7 +42,6 @@ function findRowSlot(row, branchCounts, { panel, scroller, newList }) {
 
 function readListRows(lists) {
   const rows = new Map();
-  if (!lists || (!searchEnabled && !sortEnabled && !sortBox)) return rows;
   const { counts, newList, panel } = lists;
   const branchCounts = new Map();
   for (const metadata of counts) {
@@ -59,7 +58,7 @@ function readListRows(lists) {
     title.setStart(row, 0);
     title.setEndBefore(metadata);
     const text = title.toString().trim();
-    if (text) rows.set(slot, text);
+    if (text) rows.set(slot, { title: text, titleRange: title });
   }
   return rows;
 }

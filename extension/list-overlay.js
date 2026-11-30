@@ -149,15 +149,22 @@ function isListMenu(control) {
 
 function snapshotOverlayRows(rows) {
   const existing = new Map(cachedRows.map(entry => [entry.source, entry]));
-  return Array.from(rows, ([source, title]) => {
+  const styles = labelsEnabled ? labelStyles : null;
+  return Array.from(rows, ([source, { title, titleRange }]) => {
     const signature = source.innerHTML;
     const previous = existing.get(source);
-    const clone = previous?.signature === signature ? previous.clone : makeOverlayRow(source);
+    const reuse = previous?.signature === signature && previous.styles === styles;
+    const clone = reuse ? previous.clone : makeOverlayRow(source);
+    const labelGroup = reuse ? previous.labelGroup : styles && renderListLabels(source, clone, titleRange, styles);
     const controls = listRowControls(source);
+    let menuControl;
     for (const [index, control] of listRowControls(clone).entries()) {
-      if (controls[index]) overlaySources.set(control, { control: controls[index], row: source, menu: isListMenu(controls[index]) });
+      if (!controls[index]) continue;
+      const menu = isListMenu(controls[index]);
+      if (menu) menuControl = control;
+      overlaySources.set(control, { control: controls[index], row: source, menu });
     }
-    return { source, title, signature, clone, group: source.parentElement };
+    return { source, title, signature, styles, clone, labelGroup, menuControl, group: source.parentElement };
   });
 }
 
@@ -182,10 +189,14 @@ function listOverlayBounds(lists) {
   return { left, top, width: right - left, height: bottom - top };
 }
 
+function hasListOverlayTools() {
+  return searchEnabled || sortEnabled || labelsEnabled;
+}
+
 function updateListOverlay(lists) {
-  if (!lists || (!searchEnabled && !sortEnabled)) {
+  if (!lists || !hasListOverlayTools()) {
     hideListOverlay();
-    if (!searchEnabled && !sortEnabled) {
+    if (!hasListOverlayTools()) {
       cachedRows = [];
     }
     return false;
@@ -284,6 +295,7 @@ function updateListOverlay(lists) {
     const message = query && !matches.length ? 'No matches in loaded lists.' : '';
     if (status.textContent !== message) status.textContent = message;
   }
+  reserveLabelMenuSpace(matches);
   return !dialogOpen;
 }
 
