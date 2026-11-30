@@ -6,14 +6,17 @@ const addLabelRule = document.querySelector('#add-label-rule');
 const labelPreview = document.querySelector('#label-preview');
 const sectionButtons = document.querySelectorAll('nav button');
 const iconPicker = document.querySelector('#icon-picker');
+const iconLibraries = document.querySelector('#icon-libraries');
 const iconSearch = document.querySelector('#icon-search');
 const iconResults = document.querySelector('#icon-results');
 const iconCount = document.querySelector('#icon-count');
 const moreIcons = document.querySelector('#more-icons');
 const symbolNames = ['none', ...Object.keys(materialSymbolNames).sort()];
+const emojiNames = ['none', ...Object.keys(standardEmoji)];
 const iconPageSize = 72;
 let editingIcon;
 let matchingIcons = [];
+let iconLibrary;
 
 async function loadSetting() {
   try {
@@ -84,7 +87,9 @@ function appendLabelRule(rule) {
   color.nextElementSibling.textContent = color.value;
   row.querySelector('[name="hideText"]').checked = rule.hideText;
   const symbol = legacyLabelIcons[rule.icon]?.[0] ?? rule.icon;
-  setRuleIcon(row.querySelector('.choose-icon'), Object.hasOwn(materialSymbolNames, symbol) ? symbol : 'none');
+  const icon = Object.hasOwn(standardEmoji, rule.emoji) ? rule.emoji :
+    (Object.hasOwn(materialSymbolNames, symbol) ? symbol : 'none');
+  setRuleIcon(row.querySelector('.choose-icon'), icon);
   labelRuleList.append(row);
   return pattern;
 }
@@ -99,12 +104,15 @@ function updateLabelRuleOrder() {
 
 function readLabelRules() {
   return Array.from(labelRuleList.children, row => {
-    const icon = row.querySelector('.choose-icon').dataset.icon;
+    const choice = row.querySelector('.choose-icon').dataset.icon;
+    const emoji = Object.hasOwn(standardEmoji, choice) ? choice : '';
+    const icon = emoji ? 'none' : choice;
     return {
       pattern: row.querySelector('[name="pattern"]').value,
       color: row.querySelector('[name="color"]').value,
       icon,
       iconPath: materialSymbolPath(icon),
+      emoji,
       hideText: row.querySelector('[name="hideText"]').checked
     };
   });
@@ -141,15 +149,19 @@ function materialSymbolPath(name) {
 }
 
 function iconTitle(name) {
-  const title = name.replaceAll('_', ' ');
+  const title = Object.hasOwn(standardEmoji, name) ? standardEmoji[name] : name.replaceAll('_', ' ');
   return title[0].toUpperCase() + title.slice(1);
+}
+
+function createPickerIcon(name) {
+  return Object.hasOwn(standardEmoji, name) ? createLabelEmoji(name) : createLabelIcon(materialSymbolPath(name));
 }
 
 function setRuleIcon(button, name) {
   const title = iconTitle(name);
   const label = document.createElement('span');
   label.textContent = title;
-  const icon = createLabelIcon(materialSymbolPath(name));
+  const icon = createPickerIcon(name);
   button.replaceChildren(...(icon ? [icon, label] : [label]));
   button.dataset.icon = name;
   button.setAttribute('aria-label', `Icon: ${title}`);
@@ -168,7 +180,7 @@ function appendIconPage() {
     button.title = title;
     button.setAttribute('aria-label', title);
     button.setAttribute('aria-pressed', name === editingIcon.dataset.icon);
-    const icon = createLabelIcon(materialSymbolPath(name));
+    const icon = createPickerIcon(name);
     const caption = document.createElement('span');
     caption.textContent = title;
     if (icon) button.append(icon);
@@ -183,11 +195,29 @@ function appendIconPage() {
 function filterIcons() {
   const query = iconSearch.value.toLowerCase().trim();
   const terms = query.split(/[\s_-]+/).filter(Boolean);
-  matchingIcons = symbolNames.filter(name => terms.every(term => name.includes(term)));
+  const names = iconLibrary === 'emoji' ? emojiNames : symbolNames;
+  const glyph = query.replaceAll('\uFE0F', '');
+  matchingIcons = names.filter(name => {
+    const title = iconLibrary === 'emoji' ? (standardEmoji[name] ?? name).toLowerCase() : name;
+    return (glyph && name.replaceAll('\uFE0F', '') === glyph) || terms.every(term => title.includes(term));
+  });
   iconResults.replaceChildren();
   appendIconPage();
 }
 
+function selectIconLibrary(library) {
+  iconLibrary = library;
+  for (const button of iconLibraries.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', button.dataset.library === library);
+  }
+  filterIcons();
+  iconPicker.scrollTop = 0;
+}
+
+iconLibraries.addEventListener('click', event => {
+  const button = event.target.closest('[data-library]');
+  if (button) selectIconLibrary(button.dataset.library);
+});
 iconSearch.addEventListener('input', filterIcons);
 iconSearch.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
@@ -232,7 +262,7 @@ labelRuleList.addEventListener('click', event => {
   if (iconButton) {
     editingIcon = iconButton;
     iconSearch.value = '';
-    filterIcons();
+    selectIconLibrary(Object.hasOwn(standardEmoji, iconButton.dataset.icon) ? 'emoji' : 'symbols');
     iconPicker.showModal();
     iconPicker.scrollTop = 0;
     return;

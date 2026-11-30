@@ -71,12 +71,17 @@
         <h2 id="icon-picker-title">Choose an icon</h2>
         <button type="submit" aria-label="Close icon picker" title="Close">&times;</button>
       </form>
+      <div id="icon-libraries" role="group" aria-label="Icon library">
+        <button type="button" data-library="symbols" aria-pressed="true">Material Symbols</button>
+        <button type="button" data-library="emoji" aria-pressed="false">Emoji</button>
+      </div>
       <input id="icon-search" type="search" aria-label="Search icons" placeholder="Search icons" autofocus>
       <p id="icon-count" role="status"></p>
       <div id="icon-results" aria-label="Matching icons"></div>
       <button id="more-icons" type="button" hidden>Show more icons</button>
     </dialog>
     <script src="material-symbols.js"></script>
+    <script src="standard-emoji.js"></script>
     <script src="label-rules.js"></script>
     <script src="settings.js"></script>
   </body>

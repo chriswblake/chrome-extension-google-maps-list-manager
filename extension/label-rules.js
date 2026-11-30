@@ -12,6 +12,7 @@ function readLabelStyleRules(value) {
     color: /^#[0-9a-f]{6}$/i.test(rule.color) ? rule.color : defaultLabelColor,
     icon: typeof rule.icon === 'string' && /^[a-z0-9_]+$/.test(rule.icon) ? rule.icon : 'none',
     iconPath: typeof rule.iconPath === 'string' && /^M[MQCLHVSZmlhvcsqz0-9 .,-]+$/.test(rule.iconPath) ? rule.iconPath : '',
+    emoji: typeof rule.emoji === 'string' && rule.emoji.length <= 32 ? rule.emoji.trim() : '',
     hideText: rule.hideText === true
   }));
 }
@@ -32,6 +33,14 @@ function createLabelIcon(path, legacy = false) {
   const line = document.createElementNS(svgNS, 'path');
   line.setAttribute('d', path);
   icon.append(line);
+  return icon;
+}
+
+function createLabelEmoji(emoji) {
+  const icon = document.createElement('span');
+  icon.className = 'gmlm-emoji-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = emoji;
   return icon;
 }
 
@@ -75,7 +84,7 @@ function makeLabelChip(label, styles) {
   const chip = document.createElement('span');
   chip.className = 'gmlm-label-chip';
   const legacy = legacyLabelIcons[rule?.icon]?.[1];
-  const icon = createLabelIcon(rule?.iconPath || legacy, !rule?.iconPath);
+  const icon = rule?.emoji ? createLabelEmoji(rule.emoji) : createLabelIcon(rule?.iconPath || legacy, !rule?.iconPath);
   if (rule) {
     chip.style.setProperty('--gmlm-label-fill', rule.color);
     chip.style.setProperty('--gmlm-label-ink', labelInk(rule.color));

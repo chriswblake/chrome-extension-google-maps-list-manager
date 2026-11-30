@@ -42,6 +42,12 @@
   height: 1em;
 }
 
+.gmlm-emoji-icon {
+  flex: none;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  line-height: 1;
+}
+
 .gmlm-label-screen-reader {
   position: absolute;
   inline-size: 1px;

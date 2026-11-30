@@ -109,6 +109,9 @@ nav button[aria-pressed="true"] { font-weight: 700; }
 #icon-picker::backdrop { background: rgb(0 0 0 / 40%); }
 .picker-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .picker-header button { font-size: 20px; }
+#icon-libraries { display: flex; gap: 4px; margin-bottom: 8px; }
+#icon-libraries button { border: 0; border-radius: 6px; padding: 5px 8px; background: transparent; color: var(--secondary); }
+#icon-libraries button:is(:hover, [aria-pressed="true"]) { background: var(--active); color: var(--accent); }
 #icon-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 4px; margin-block: 8px; }
 #icon-results button {
   display: flex; flex-direction: column; justify-content: center; align-items: center;
@@ -117,6 +120,7 @@ nav button[aria-pressed="true"] { font-weight: 700; }
 }
 #icon-results button:is(:hover, [aria-pressed="true"]) { background: var(--active); color: var(--accent); }
 #icon-results svg { width: 22px; height: 22px; }
+#icon-results .gmlm-emoji-icon { font-size: 22px; }
 #icon-results span:last-child { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
