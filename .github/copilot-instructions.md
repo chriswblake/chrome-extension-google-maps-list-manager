@@ -20,7 +20,7 @@ A typical workflow is like this:
 - Use non-fast-forward merges.
 - Only commit changes related to the feature being implemented.
 - If foundational/infractructure changes are needed, do those on a separate branch before the feature branch.
-
+- Use design and styling that matches existing google maps UI.
 
 # Review
 
