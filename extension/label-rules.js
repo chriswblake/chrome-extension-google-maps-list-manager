@@ -1,11 +1,38 @@
+const legacyLabelIcons = {
+  food: ['restaurant', 'M4 3v6a3 3 0 0 0 2 2.8V21m0-18v6m4-6v6a3 3 0 0 1-2 2.8V21m10 0V3c-3 2-4 5-4 9h4'],
+  noodles: ['ramen_dining', 'M3 11h18c0 3.8-2.2 6.4-5.5 7.6L15 21H9l-.5-2.4C5.2 17.4 3 14.8 3 11Zm3-3 13-5M9 10l12-4'],
+  city: ['location_city', 'M3 21h18M5 21V8h7v13m0-9h7v9M7.5 11h2m-2 3h2m-2 3h2m5-2h2m-2 3h2']
+};
 const defaultLabelColor = '#dceef3';
 
 function readLabelStyleRules(value) {
   if (!Array.isArray(value)) return [];
   return value.filter(rule => rule && typeof rule.pattern === 'string').map(rule => ({
     pattern: rule.pattern,
-    color: /^#[0-9a-f]{6}$/i.test(rule.color) ? rule.color : defaultLabelColor
+    color: /^#[0-9a-f]{6}$/i.test(rule.color) ? rule.color : defaultLabelColor,
+    icon: typeof rule.icon === 'string' && /^[a-z0-9_]+$/.test(rule.icon) ? rule.icon : 'none',
+    iconPath: typeof rule.iconPath === 'string' && /^M[MQCLHVSZmlhvcsqz0-9 .,-]+$/.test(rule.iconPath) ? rule.iconPath : '',
+    hideText: rule.hideText === true
   }));
+}
+
+function createLabelIcon(path, legacy = false) {
+  if (!path) return null;
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const icon = document.createElementNS(svgNS, 'svg');
+  icon.setAttribute('viewBox', '0 0 24 24');
+  icon.setAttribute('aria-hidden', 'true');
+  icon.setAttribute('fill', legacy ? 'none' : 'currentColor');
+  if (legacy) {
+    icon.setAttribute('stroke', 'currentColor');
+    icon.setAttribute('stroke-width', '1.8');
+    icon.setAttribute('stroke-linecap', 'round');
+    icon.setAttribute('stroke-linejoin', 'round');
+  }
+  const line = document.createElementNS(svgNS, 'path');
+  line.setAttribute('d', path);
+  icon.append(line);
+  return icon;
 }
 
 function compileLabelPattern(pattern) {
@@ -47,10 +74,21 @@ function makeLabelChip(label, styles) {
   const rule = styles.find(({ matches }) => matches(normalized));
   const chip = document.createElement('span');
   chip.className = 'gmlm-label-chip';
+  const legacy = legacyLabelIcons[rule?.icon]?.[1];
+  const icon = createLabelIcon(rule?.iconPath || legacy, !rule?.iconPath);
   if (rule) {
     chip.style.setProperty('--gmlm-label-fill', rule.color);
     chip.style.setProperty('--gmlm-label-ink', labelInk(rule.color));
   }
-  chip.append(rule?.prefix ? label.slice(rule.prefix.length) || label : label);
+  if (icon) chip.append(icon);
+  if (rule?.hideText && icon) {
+    chip.append(Object.assign(document.createElement('span'), {
+      className: 'gmlm-label-screen-reader',
+      textContent: label
+    }));
+    chip.title = label;
+  } else {
+    chip.append(rule?.prefix ? label.slice(rule.prefix.length) || label : label);
+  }
   return chip;
 }

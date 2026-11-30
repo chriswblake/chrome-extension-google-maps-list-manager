@@ -67,18 +67,21 @@ nav button[aria-pressed="true"] { font-weight: 700; }
 .label-rules th { color: var(--secondary); font-size: 12px; text-align: start; font-weight: 400; }
 .label-rules th:nth-child(1) { width: 26%; }
 .label-rules th:nth-child(2) { width: 24%; }
-
-.label-rules th:nth-child(3) { width: 28px; }
-
+.label-rules th:nth-child(4) { width: 54px; text-align: center; }
+.label-rules th:nth-child(5) { width: 28px; }
+.label-rules td:nth-child(4) { text-align: center; }
 .label-rules td { padding: 0; }
-.label-rules input[type="text"], .chip-color {
+.label-rules input[type="text"], .chip-color, .choose-icon, #icon-search {
   width: 100%; min-height: 32px; border: 1px solid var(--border); border-radius: 7px;
   padding: 4px 7px; color: var(--text); background: var(--surface);
 }
-.chip-color { display: flex; align-items: center; gap: 5px; }
+.chip-color, .choose-icon { display: flex; align-items: center; gap: 5px; }
 .chip-color input { flex: none; width: 14px; height: 18px; padding: 0; border: none; background: transparent; cursor: pointer; }
 .chip-color input::-webkit-color-swatch-wrapper { padding: 2px 0; }
 .chip-color input::-webkit-color-swatch { border: 1px solid var(--border); border-radius: 3px; }
+.choose-icon span:last-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.choose-icon::after { content: "\25be"; margin-inline-start: auto; }
+.choose-icon svg { flex: none; width: 16px; height: 16px; }
 
 .rule-actions { position: relative; }
 .rule-actions summary { list-style: none; padding: 3px; border-radius: 6px; text-align: center; cursor: pointer; }
@@ -89,15 +92,32 @@ nav button[aria-pressed="true"] { font-weight: 700; }
   border: 1px solid var(--border); border-radius: 6px; background: var(--surface);
 }
 .rule-actions button { width: 100%; text-align: start; }
-.rule-actions button, #add-label-rule {
+.rule-actions button, #add-label-rule, #more-icons, .picker-header button {
   padding: 5px 8px; border: 0; border-radius: 6px; color: var(--accent); background: transparent;
 }
-:is(.rule-actions button, #add-label-rule):hover { background: var(--active); }
+:is(.rule-actions button, #add-label-rule, #more-icons, .picker-header button):hover { background: var(--active); }
 .label-preview {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
   margin-top: 8px; padding: 10px; border-radius: 6px; background: var(--preview);
 }
 #label-preview { display: flex; flex-wrap: wrap; gap: 4px; }
+
+#icon-picker {
+  width: min(580px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 16px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text);
+}
+#icon-picker::backdrop { background: rgb(0 0 0 / 40%); }
+.picker-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.picker-header button { font-size: 20px; }
+#icon-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 4px; margin-block: 8px; }
+#icon-results button {
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: 3px; min-height: 48px; min-width: 0; padding: 4px; font-size: 11px;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text);
+}
+#icon-results button:is(:hover, [aria-pressed="true"]) { background: var(--active); color: var(--accent); }
+#icon-results svg { width: 22px; height: 22px; }
+#icon-results span:last-child { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -114,6 +134,8 @@ body.toolbar-popup { width: 326px; }
   .label-rules th { font-size: 11px; }
   .label-rules th:nth-child(1) { width: 22%; }
   .label-rules th:nth-child(2) { width: 75px; }
-  .label-rules th:nth-child(3) { width: 18px; }
-  .chip-color { gap: 3px; padding-inline: 4px; }
+  .label-rules th:nth-child(4) { width: 40px; }
+  .label-rules th:nth-child(5) { width: 18px; }
+  .chip-color, .choose-icon { gap: 3px; padding-inline: 4px; }
+  .choose-icon svg { width: 14px; height: 14px; }
 }

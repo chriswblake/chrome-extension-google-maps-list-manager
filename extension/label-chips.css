@@ -35,3 +35,18 @@
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
+
+.gmlm-label-chip svg {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
+.gmlm-label-screen-reader {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

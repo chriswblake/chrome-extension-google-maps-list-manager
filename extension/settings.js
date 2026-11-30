@@ -5,6 +5,15 @@ const labelRuleTemplate = document.querySelector('#label-rule');
 const addLabelRule = document.querySelector('#add-label-rule');
 const labelPreview = document.querySelector('#label-preview');
 const sectionButtons = document.querySelectorAll('nav button');
+const iconPicker = document.querySelector('#icon-picker');
+const iconSearch = document.querySelector('#icon-search');
+const iconResults = document.querySelector('#icon-results');
+const iconCount = document.querySelector('#icon-count');
+const moreIcons = document.querySelector('#more-icons');
+const symbolNames = ['none', ...Object.keys(materialSymbolNames).sort()];
+const iconPageSize = 72;
+let editingIcon;
+let matchingIcons = [];
 
 async function loadSetting() {
   try {
@@ -73,6 +82,9 @@ function appendLabelRule(rule) {
   const color = row.querySelector('[name="color"]');
   color.value = rule.color;
   color.nextElementSibling.textContent = color.value;
+  row.querySelector('[name="hideText"]').checked = rule.hideText;
+  const symbol = legacyLabelIcons[rule.icon]?.[0] ?? rule.icon;
+  setRuleIcon(row.querySelector('.choose-icon'), Object.hasOwn(materialSymbolNames, symbol) ? symbol : 'none');
   labelRuleList.append(row);
   return pattern;
 }
@@ -86,10 +98,16 @@ function updateLabelRuleOrder() {
 }
 
 function readLabelRules() {
-  return Array.from(labelRuleList.children, row => ({
-    pattern: row.querySelector('[name="pattern"]').value,
-    color: row.querySelector('[name="color"]').value
-  }));
+  return Array.from(labelRuleList.children, row => {
+    const icon = row.querySelector('.choose-icon').dataset.icon;
+    return {
+      pattern: row.querySelector('[name="pattern"]').value,
+      color: row.querySelector('[name="color"]').value,
+      icon,
+      iconPath: materialSymbolPath(icon),
+      hideText: row.querySelector('[name="hideText"]').checked
+    };
+  });
 }
 
 function renderLabelPreview(rules) {
@@ -118,8 +136,83 @@ async function saveLabelRules() {
   }
 }
 
+function materialSymbolPath(name) {
+  return materialSymbolPaths[materialSymbolNames[name]] ?? '';
+}
+
+function iconTitle(name) {
+  const title = name.replaceAll('_', ' ');
+  return title[0].toUpperCase() + title.slice(1);
+}
+
+function setRuleIcon(button, name) {
+  const title = iconTitle(name);
+  const label = document.createElement('span');
+  label.textContent = title;
+  const icon = createLabelIcon(materialSymbolPath(name));
+  button.replaceChildren(...(icon ? [icon, label] : [label]));
+  button.dataset.icon = name;
+  button.setAttribute('aria-label', `Icon: ${title}`);
+  button.title = title;
+}
+
+function appendIconPage() {
+  const start = iconResults.childElementCount;
+  const end = Math.min(start + iconPageSize, matchingIcons.length);
+  const page = document.createDocumentFragment();
+  for (const name of matchingIcons.slice(start, end)) {
+    const button = document.createElement('button');
+    const title = iconTitle(name);
+    button.type = 'button';
+    button.dataset.icon = name;
+    button.title = title;
+    button.setAttribute('aria-label', title);
+    button.setAttribute('aria-pressed', name === editingIcon.dataset.icon);
+    const icon = createLabelIcon(materialSymbolPath(name));
+    const caption = document.createElement('span');
+    caption.textContent = title;
+    if (icon) button.append(icon);
+    button.append(caption);
+    page.append(button);
+  }
+  iconResults.append(page);
+  moreIcons.hidden = end === matchingIcons.length;
+  iconCount.textContent = end ? `${end.toLocaleString()} of ${matchingIcons.length.toLocaleString()} icons` : 'No matching icons.';
+}
+
+function filterIcons() {
+  const query = iconSearch.value.toLowerCase().trim();
+  const terms = query.split(/[\s_-]+/).filter(Boolean);
+  matchingIcons = symbolNames.filter(name => terms.every(term => name.includes(term)));
+  iconResults.replaceChildren();
+  appendIconPage();
+}
+
+iconSearch.addEventListener('input', filterIcons);
+iconSearch.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  event.preventDefault();
+  iconPicker.close();
+});
+moreIcons.addEventListener('click', () => {
+  const firstNew = iconResults.childElementCount;
+  appendIconPage();
+  iconResults.children[firstNew]?.focus();
+});
+iconResults.addEventListener('click', event => {
+  const option = event.target.closest('[data-icon]');
+  if (!option) return;
+  setRuleIcon(editingIcon, option.dataset.icon);
+  iconPicker.close();
+  void saveLabelRules();
+});
+iconPicker.addEventListener('close', () => {
+  editingIcon?.focus();
+  editingIcon = undefined;
+});
+
 addLabelRule.addEventListener('click', () => {
-  const pattern = appendLabelRule({ pattern: '', color: defaultLabelColor });
+  const pattern = appendLabelRule({ pattern: '', color: defaultLabelColor, icon: 'none', hideText: false });
   updateLabelRuleOrder();
   pattern.focus();
   void saveLabelRules();
@@ -135,6 +228,15 @@ labelRuleList.addEventListener('change', event => {
   if (event.target.name !== 'pattern') void saveLabelRules();
 });
 labelRuleList.addEventListener('click', event => {
+  const iconButton = event.target.closest('.choose-icon');
+  if (iconButton) {
+    editingIcon = iconButton;
+    iconSearch.value = '';
+    filterIcons();
+    iconPicker.showModal();
+    iconPicker.scrollTop = 0;
+    return;
+  }
   const button = event.target.closest('[data-action]');
   if (!button) return;
   const menu = button.closest('details');
