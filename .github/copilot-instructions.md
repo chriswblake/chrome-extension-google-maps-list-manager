@@ -24,6 +24,7 @@ A typical workflow is like this:
 
 # Review
 
+- When finished, use a subagent with ponytail to ensure the implementation is easy to maintain and prefers simplicity over complexity.
 - When finished, use a subagent to verify the implementation works according to the documentation.
 - When finished, use a subagent with no usage experience or prior knowledge to try the new feature. The agent should provide UX feedback and suggestions to make it easier to use.
 
