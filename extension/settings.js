@@ -17,6 +17,8 @@ const iconPageSize = 72;
 let editingIcon;
 let matchingIcons = [];
 let iconLibrary;
+let draggedRule;
+let dropRule;
 
 async function loadSetting() {
   try {
@@ -100,6 +102,20 @@ function updateLabelRuleOrder() {
     row.querySelector('[data-action="up"]').disabled = index === 0;
     row.querySelector('[data-action="down"]').disabled = index === rules.length - 1;
   });
+}
+
+function markRuleDrop(row, edge) {
+  if (dropRule && dropRule !== row) dropRule.removeAttribute('data-drop-edge');
+  dropRule = row;
+  if (row) row.dataset.dropEdge = edge;
+}
+
+function ruleDropPosition(event) {
+  const row = event.target.closest('tr');
+  if (!draggedRule || row?.parentElement !== labelRuleList || row === draggedRule) return {};
+  const { top, height } = row.getBoundingClientRect();
+  const edge = event.clientY < top + height / 2 ? 'before' : 'after';
+  return { row, edge };
 }
 
 function readLabelRules() {
@@ -256,6 +272,47 @@ labelRuleList.addEventListener('input', event => {
 });
 labelRuleList.addEventListener('change', event => {
   if (event.target.name !== 'pattern') void saveLabelRules();
+});
+labelRuleList.addEventListener('dragstart', event => {
+  const handle = event.target.closest('.rule-drag-handle');
+  if (!handle) return;
+  const row = handle.closest('tr');
+  if (labelRuleList.childElementCount < 2) {
+    event.preventDefault();
+    return;
+  }
+  draggedRule = row;
+  row.classList.add('is-dragging');
+  event.dataTransfer.effectAllowed = 'move';
+  event.dataTransfer.setDragImage(row, event.offsetX, event.offsetY);
+});
+labelRuleList.addEventListener('dragover', event => {
+  const { row, edge } = ruleDropPosition(event);
+  markRuleDrop(row, edge);
+  if (!row) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'move';
+});
+labelRuleList.addEventListener('dragleave', event => {
+  if (!labelRuleList.contains(event.relatedTarget)) markRuleDrop();
+});
+labelRuleList.addEventListener('drop', event => {
+  const { row, edge } = ruleDropPosition(event);
+  if (!row) return;
+  event.preventDefault();
+  markRuleDrop();
+  const movedRule = draggedRule;
+  movedRule.classList.remove('is-dragging');
+  draggedRule = undefined;
+  if ((edge === 'before' ? row.previousElementSibling : row.nextElementSibling) === movedRule) return;
+  row[edge](movedRule);
+  updateLabelRuleOrder();
+  void saveLabelRules();
+});
+labelRuleList.addEventListener('dragend', () => {
+  draggedRule?.classList.remove('is-dragging');
+  draggedRule = undefined;
+  markRuleDrop();
 });
 labelRuleList.addEventListener('click', event => {
   const iconButton = event.target.closest('.choose-icon');

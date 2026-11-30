@@ -71,6 +71,15 @@ nav button[aria-pressed="true"] { font-weight: 700; }
 .label-rules th:nth-child(5) { width: 28px; }
 .label-rules td:nth-child(4) { text-align: center; }
 .label-rules td { padding: 0; }
+.rule-pattern { display: flex; align-items: center; }
+.rule-pattern input { min-width: 0; }
+.rule-drag-handle {
+  flex: none; padding-inline: 2px; color: var(--secondary);
+  font-size: 15px; cursor: grab; user-select: none;
+}
+.label-rules tr.is-dragging .rule-drag-handle { cursor: grabbing; }
+.label-rules tr[data-drop-edge="before"] td { box-shadow: inset 0 2px var(--accent); }
+.label-rules tr[data-drop-edge="after"] td { box-shadow: inset 0 -2px var(--accent); }
 .label-rules input[type="text"], .chip-color, .choose-icon, #icon-search {
   width: 100%; min-height: 32px; border: 1px solid var(--border); border-radius: 7px;
   padding: 4px 7px; color: var(--text); background: var(--surface);

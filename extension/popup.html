@@ -50,7 +50,12 @@
     </main>
     <template id="label-rule">
       <tr>
-        <td><input aria-label="Pattern" name="pattern" type="text" placeholder="city:*"></td>
+        <td>
+          <div class="rule-pattern">
+            <span class="rule-drag-handle" draggable="true" aria-hidden="true" title="Drag to reorder">&#x283F;</span>
+            <input aria-label="Pattern" name="pattern" type="text" placeholder="city:*">
+          </div>
+        </td>
         <td><label class="chip-color"><input aria-label="Chip color" name="color" type="color"><span aria-hidden="true"></span></label></td>
         <td><button class="choose-icon" type="button" aria-haspopup="dialog"><span></span></button></td>
         <td><input aria-label="Hide text" name="hideText" type="checkbox"></td>
