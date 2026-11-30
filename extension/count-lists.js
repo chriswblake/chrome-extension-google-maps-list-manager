@@ -99,7 +99,7 @@ function scheduleCount() {
     const lists = readLists();
     const count = lists?.counts.size ?? null;
     const covered = listViewReady && updateListOverlay(lists);
-    if (!lists || (!nativeMenu && (covered || (listViewReady && !searchEnabled && !sortEnabled)))) {
+    if (!lists || (!nativeMenu && (covered || (listViewReady && !hasListOverlayTools())))) {
       loadMoreLists(lists?.scroller ?? null, count);
     }
     if (count === lastCount) return;
@@ -129,3 +129,4 @@ scheduleCount();
 void loadListViewState();
 void watchListSearchSetting();
 void watchListSortSetting();
+void watchListLabelSettings();

@@ -1,0 +1,37 @@
+.gmlm-list-title-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.gmlm-list-title-line > :first-child {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.gmlm-label-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  min-inline-size: 0;
+  max-inline-size: 50%;
+}
+
+.gmlm-label-chip {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 12px;
+  background-color: var(--gmlm-label-fill, rgba(127, 127, 127, 0.15));
+  color: var(--gmlm-label-ink, inherit);
+  font-size: 0.85em;
+  font-weight: 500;
+  line-height: 1.4;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
