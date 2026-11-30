@@ -3,6 +3,7 @@ const errorMessage = document.querySelector('#settings-error');
 const labelRuleList = document.querySelector('#label-rules');
 const labelRuleTemplate = document.querySelector('#label-rule');
 const addLabelRule = document.querySelector('#add-label-rule');
+const labelPrefixInput = document.querySelector('#label-prefix-separators');
 const sectionButtons = document.querySelectorAll('nav button');
 const iconPicker = document.querySelector('#icon-picker');
 const iconLibraries = document.querySelector('#icon-libraries');
@@ -18,16 +19,20 @@ let matchingIcons = [];
 let iconLibrary;
 let draggedRule;
 let dropRule;
+let labelPrefixSeparators = defaultLabelPrefixSeparators;
 
 async function loadSetting() {
   try {
     const settings = await chrome.storage.local.get([
-      ...Array.from(toggles, toggle => toggle.dataset.setting), 'labelStyleRules'
+      ...Array.from(toggles, toggle => toggle.dataset.setting), 'labelStyleRules', 'labelPrefixSeparators'
     ]);
     for (const toggle of toggles) {
       toggle.checked = settings[toggle.dataset.setting] === true;
       toggle.disabled = false;
     }
+    labelPrefixSeparators = parseLabelPrefixSeparators(settings.labelPrefixSeparators)?.join(' ') ?? defaultLabelPrefixSeparators;
+    labelPrefixInput.value = labelPrefixSeparators;
+    labelPrefixInput.disabled = false;
     for (const rule of readLabelStyleRules(settings.labelStyleRules)) appendLabelRule(rule);
     updateLabelRuleOrder();
     renderLabelPreviews(readLabelRules());
@@ -79,6 +84,31 @@ document.addEventListener('change', async event => {
   }
 });
 
+labelPrefixInput.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.isComposing) labelPrefixInput.blur();
+});
+labelPrefixInput.addEventListener('change', async () => {
+  const separators = parseLabelPrefixSeparators(labelPrefixInput.value);
+  if (!separators) {
+    errorMessage.textContent = 'Enter one character per separator, separated by spaces. Brackets cannot be separators.';
+    errorMessage.hidden = false;
+    labelPrefixInput.setAttribute('aria-invalid', 'true');
+    return;
+  }
+  const value = separators.join(' ');
+  labelPrefixInput.removeAttribute('aria-invalid');
+  try {
+    await chrome.storage.local.set({ labelPrefixSeparators: value });
+    labelPrefixSeparators = value;
+    if (parseLabelPrefixSeparators(labelPrefixInput.value)?.join(' ') === value) labelPrefixInput.value = value;
+    renderLabelPreviews(readLabelRules());
+    errorMessage.hidden = true;
+  } catch {
+    errorMessage.textContent = 'Could not save your label prefix separators.';
+    errorMessage.hidden = false;
+  }
+});
+
 function appendLabelRule(rule) {
   const row = labelRuleTemplate.content.firstElementChild.cloneNode(true);
   const pattern = row.querySelector('[name="pattern"]');
@@ -87,6 +117,7 @@ function appendLabelRule(rule) {
   color.value = rule.color;
   color.nextElementSibling.textContent = color.value;
   row.querySelector('[name="hideText"]').checked = rule.hideText;
+  row.querySelector('[name="hidePrefix"]').checked = rule.hidePrefix;
   const symbol = legacyLabelIcons[rule.icon]?.[0] ?? rule.icon;
   const icon = Object.hasOwn(standardEmoji, rule.emoji) ? rule.emoji :
     (Object.hasOwn(materialSymbolNames, symbol) ? symbol : 'none');
@@ -128,7 +159,8 @@ function readLabelRules() {
       icon,
       iconPath: materialSymbolPath(icon),
       emoji,
-      hideText: row.querySelector('[name="hideText"]').checked
+      hideText: row.querySelector('[name="hideText"]').checked,
+      hidePrefix: row.querySelector('[name="hidePrefix"]').checked
     };
   });
 }
@@ -136,9 +168,17 @@ function readLabelRules() {
 function renderLabelPreviews(rules) {
   const examples = ['food', 'food/noodles', 'c:okinawa', 'city:tokyo'];
   rules.forEach((rule, index) => {
-    const styles = compileLabelStyles([{ ...rule, pattern: rule.pattern.trim() || 'Example' }]);
+    const styles = compileLabelStyles([{ ...rule, pattern: rule.pattern.trim() || 'Example' }], labelPrefixSeparators);
+    const [style] = styles.rules;
     const preview = labelRuleList.children[index].querySelector('.rule-preview');
-    const label = examples.find(styles[0].matches) ?? styles[0].pattern.replaceAll('*', 'example');
+    const samples = examples.filter(style.matches);
+    if (!samples.length) {
+      samples.push(style.pattern.replaceAll('*', 'example'));
+      const [start, ...rest] = style.pattern.split('*');
+      if (rest.length) samples.push(`${start || 'prefix'}${styles.separators[0]}example${rest.join('example')}`);
+    }
+    const prefixed = rule.hidePrefix && samples.find(sample => withoutLabelPrefix(sample, styles.separators) !== sample);
+    const label = prefixed || samples[0];
     const chip = makeLabelChip(label, styles);
     if (chip.lastChild.nodeType === Node.TEXT_NODE) {
       const text = document.createElement('span');
@@ -261,7 +301,7 @@ iconPicker.addEventListener('close', () => {
 });
 
 addLabelRule.addEventListener('click', () => {
-  const pattern = appendLabelRule({ pattern: '', color: defaultLabelColor, icon: 'none', hideText: false });
+  const pattern = appendLabelRule({ pattern: '', color: defaultLabelColor, icon: 'none', hideText: false, hidePrefix: false });
   updateLabelRuleOrder();
   pattern.focus();
   void saveLabelRules();

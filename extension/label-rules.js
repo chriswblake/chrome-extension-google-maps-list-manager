@@ -4,6 +4,12 @@ const legacyLabelIcons = {
   city: ['location_city', 'M3 21h18M5 21V8h7v13m0-9h7v9M7.5 11h2m-2 3h2m-2 3h2m5-2h2m-2 3h2']
 };
 const defaultLabelColor = '#dceef3';
+const defaultLabelPrefixSeparators = ': /';
+
+function parseLabelPrefixSeparators(value) {
+  const separators = (typeof value === 'string' && value.trim() || defaultLabelPrefixSeparators).split(/\s+/);
+  return separators.every(separator => /^[^\s[\]]$/u.test(separator)) ? [...new Set(separators)] : null;
+}
 
 function readLabelStyleRules(value) {
   if (!Array.isArray(value)) return [];
@@ -13,7 +19,8 @@ function readLabelStyleRules(value) {
     icon: typeof rule.icon === 'string' && /^[a-z0-9_]+$/.test(rule.icon) ? rule.icon : 'none',
     iconPath: typeof rule.iconPath === 'string' && /^M[MQCLHVSZmlhvcsqz0-9 .,-]+$/.test(rule.iconPath) ? rule.iconPath : '',
     emoji: typeof rule.emoji === 'string' && rule.emoji.length <= 32 ? rule.emoji.trim() : '',
-    hideText: rule.hideText === true
+    hideText: rule.hideText === true,
+    hidePrefix: typeof rule.hidePrefix === 'boolean' ? rule.hidePrefix : /^[^:*]+:\*$/.test(rule.pattern.trim())
   }));
 }
 
@@ -61,13 +68,30 @@ function compileLabelPattern(pattern) {
   };
 }
 
-function compileLabelStyles(rules) {
-  return readLabelStyleRules(rules).flatMap(rule => {
+function compileLabelStyles(rules, separators) {
+  const compiled = readLabelStyleRules(rules).flatMap(rule => {
     const pattern = rule.pattern.trim();
     if (!pattern) return [];
-    const prefix = /^([^:*]+:)\*$/.exec(pattern)?.[1];
-    return [{ ...rule, pattern, matches: compileLabelPattern(pattern), prefix }];
+    return [{ ...rule, pattern, matches: compileLabelPattern(pattern) }];
   });
+  return {
+    rules: compiled,
+    separators: parseLabelPrefixSeparators(separators) ?? parseLabelPrefixSeparators(defaultLabelPrefixSeparators)
+  };
+}
+
+function withoutLabelPrefix(label, separators) {
+  let first = label.length;
+  let separatorLength = 0;
+  for (const separator of separators) {
+    const index = label.indexOf(separator);
+    if (index >= 0 && index < first) {
+      first = index;
+      separatorLength = separator.length;
+    }
+  }
+  if (!first || !separatorLength) return label;
+  return label.slice(first + separatorLength).trim() || label;
 }
 
 function labelInk(color) {
@@ -78,9 +102,9 @@ function labelInk(color) {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue > 0.179 ? '#000' : '#fff';
 }
 
-function makeLabelChip(label, styles) {
+function makeLabelChip(label, { rules, separators }) {
   const normalized = label.toLowerCase();
-  const rule = styles.find(({ matches }) => matches(normalized));
+  const rule = rules.find(({ matches }) => matches(normalized));
   const chip = document.createElement('span');
   chip.className = 'gmlm-label-chip';
   const legacy = legacyLabelIcons[rule?.icon]?.[1];
@@ -97,7 +121,7 @@ function makeLabelChip(label, styles) {
     }));
     chip.title = label;
   } else {
-    chip.append(rule?.prefix ? label.slice(rule.prefix.length) || label : label);
+    chip.append(rule?.hidePrefix ? withoutLabelPrefix(label, separators) : label);
   }
   return chip;
 }

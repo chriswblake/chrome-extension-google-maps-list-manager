@@ -1,17 +1,24 @@
 let labelsEnabled = false;
-let labelStyles = [];
+let labelStyles = compileLabelStyles();
 
 async function watchListLabelSettings() {
+  let rules;
+  let separators;
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local' || (!changes.showListLabels && !changes.labelStyleRules)) return;
+    if (area !== 'local' || (!changes.showListLabels && !changes.labelStyleRules && !changes.labelPrefixSeparators)) return;
     if (changes.showListLabels) labelsEnabled = changes.showListLabels.newValue === true;
-    if (changes.labelStyleRules) labelStyles = compileLabelStyles(changes.labelStyleRules.newValue);
+    if (changes.labelStyleRules) rules = changes.labelStyleRules.newValue;
+    if (changes.labelPrefixSeparators) separators = changes.labelPrefixSeparators.newValue;
+    if (changes.labelStyleRules || changes.labelPrefixSeparators) labelStyles = compileLabelStyles(rules, separators);
     scheduleCount();
   });
   try {
-    const { showListLabels, labelStyleRules } = await chrome.storage.local.get(['showListLabels', 'labelStyleRules']);
+    const { showListLabels, labelStyleRules, labelPrefixSeparators } =
+      await chrome.storage.local.get(['showListLabels', 'labelStyleRules', 'labelPrefixSeparators']);
     labelsEnabled = showListLabels === true;
-    labelStyles = compileLabelStyles(labelStyleRules);
+    rules = labelStyleRules;
+    separators = labelPrefixSeparators;
+    labelStyles = compileLabelStyles(rules, separators);
     scheduleCount();
   } catch (error) {
     console.debug('Could not load list label settings.', error);
