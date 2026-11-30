@@ -155,7 +155,7 @@ function snapshotOverlayRows(rows) {
     const previous = existing.get(source);
     const reuse = previous?.signature === signature && previous.styles === styles;
     const clone = reuse ? previous.clone : makeOverlayRow(source);
-    const labelChips = reuse ? previous.labelChips : styles && renderListLabels(source, clone, titleRange, styles);
+    const labelGroup = reuse ? previous.labelGroup : styles && renderListLabels(source, clone, titleRange, styles);
     const controls = listRowControls(source);
     let menuControl;
     for (const [index, control] of listRowControls(clone).entries()) {
@@ -164,7 +164,7 @@ function snapshotOverlayRows(rows) {
       if (menu) menuControl = control;
       overlaySources.set(control, { control: controls[index], row: source, menu });
     }
-    return { source, title, signature, styles, clone, labelChips, menuControl, group: source.parentElement };
+    return { source, title, signature, styles, clone, labelGroup, menuControl, group: source.parentElement };
   });
 }
 

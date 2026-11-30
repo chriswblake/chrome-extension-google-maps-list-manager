@@ -7,13 +7,13 @@ The settings page groups tools in a sidebar. The same controls are available in 
 
 ## Configure label style rules
 
-Label style rules match the full text inside brackets, even when a chip hides its prefix. See [Style labels](list-styling.md#style-labels) for matching examples.
+Label style rules match the full text inside brackets, even when a label hides its prefix. See [Style labels](list-styling.md#style-labels) for matching examples.
 
 1. In the [toolbar popup](settings-panel.md) or **Options**, turn on **Show list labels** and open **Label styling**.
 2. Select **Add rule** and enter a pattern, such as `city:*`.
-3. Use **Chip color** to choose a color. Open **Icon**, then search or browse **Material Symbols** or **Emoji**. To clear an icon, empty the search and select **None**. Turn on **Hide prefix** to keep only the label value, or **Hide text** to show only the icon.
+3. Choose a **Background color**. Open **Icon**, then search or browse **Material Symbols** or **Emoji**. To clear an icon, empty the search and select **None**. Turn on **Hide prefix** to keep only the label value, or **Hide text** to show only the icon.
 4. Drag a rule by its handle to reorder it. Put specific rules above broader ones. You can also use **Move up** or **Move down** in **Rule actions**.
-5. Check the **Preview** in each rule's row to see how that rule styles a chip.
+5. Check the **Preview** in each rule's row to see how that rule styles a label.
 
 Emoji appearance depends on the device's emoji fonts.
 

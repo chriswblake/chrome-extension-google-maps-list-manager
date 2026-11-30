@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Google Maps List Manager Settings</title>
     <link rel="stylesheet" href="settings.css">
-    <link rel="stylesheet" href="label-chips.css">
+    <link rel="stylesheet" href="list-labels.css">
   </head>
   <body>
     <main>
@@ -29,7 +29,7 @@
             <input data-setting="sortLists" type="checkbox" aria-label="Sort lists" disabled>
           </label>
           <label class="tool-setting">
-            <span><strong>Show list labels</strong><small>Show bracketed text as chips beside list names.</small></span>
+            <span><strong>Show list labels</strong><small>Show bracketed text as labels beside list names.</small></span>
             <input data-setting="showListLabels" type="checkbox" aria-label="Show list labels" disabled>
           </label>
         </section>
@@ -38,7 +38,7 @@
           <p>First matching rule wins. Use <code>*</code> to match any text.</p>
           <table class="label-rules" aria-label="Label style rules">
             <thead>
-              <tr><th scope="col">Pattern</th><th scope="col">Chip color</th><th scope="col">Icon</th><th scope="col" class="rule-option">Hide text</th><th scope="col" class="rule-option">Hide prefix</th><th scope="col">Preview</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+              <tr><th scope="col">Pattern</th><th scope="col">Background color</th><th scope="col">Icon</th><th scope="col" class="rule-option">Hide text</th><th scope="col" class="rule-option">Hide prefix</th><th scope="col">Preview</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
             </thead>
             <tbody id="label-rules"></tbody>
           </table>
@@ -58,7 +58,7 @@
             <input aria-label="Pattern" name="pattern" type="text" placeholder="city:*">
           </div>
         </td>
-        <td><label class="chip-color"><input aria-label="Chip color" name="color" type="color"><span aria-hidden="true"></span></label></td>
+        <td><label class="label-color"><input aria-label="Background color" name="color" type="color"><span aria-hidden="true"></span></label></td>
         <td><button class="choose-icon" type="button" aria-haspopup="dialog"><span></span></button></td>
         <td class="rule-option"><input aria-label="Hide text" name="hideText" type="checkbox"></td>
         <td class="rule-option"><input aria-label="Hide prefix" name="hidePrefix" type="checkbox"></td>

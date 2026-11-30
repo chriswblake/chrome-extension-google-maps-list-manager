@@ -102,26 +102,26 @@ function labelInk(color) {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue > 0.179 ? '#000' : '#fff';
 }
 
-function makeLabelChip(label, { rules, separators }) {
+function makeListLabel(label, { rules, separators }) {
   const normalized = label.toLowerCase();
   const rule = rules.find(({ matches }) => matches(normalized));
-  const chip = document.createElement('span');
-  chip.className = 'gmlm-label-chip';
+  const element = document.createElement('span');
+  element.className = 'gmlm-list-label';
   const legacy = legacyLabelIcons[rule?.icon]?.[1];
   const icon = rule?.emoji ? createLabelEmoji(rule.emoji) : createLabelIcon(rule?.iconPath || legacy, !rule?.iconPath);
   if (rule) {
-    chip.style.setProperty('--gmlm-label-fill', rule.color);
-    chip.style.setProperty('--gmlm-label-ink', labelInk(rule.color));
+    element.style.setProperty('--gmlm-label-fill', rule.color);
+    element.style.setProperty('--gmlm-label-ink', labelInk(rule.color));
   }
-  if (icon) chip.append(icon);
+  if (icon) element.append(icon);
   if (rule?.hideText && icon) {
-    chip.append(Object.assign(document.createElement('span'), {
+    element.append(Object.assign(document.createElement('span'), {
       className: 'gmlm-label-screen-reader',
       textContent: label
     }));
-    chip.title = label;
+    element.title = label;
   } else {
-    chip.append(rule?.hidePrefix ? withoutLabelPrefix(label, separators) : label);
+    element.append(rule?.hidePrefix ? withoutLabelPrefix(label, separators) : label);
   }
-  return chip;
+  return element;
 }

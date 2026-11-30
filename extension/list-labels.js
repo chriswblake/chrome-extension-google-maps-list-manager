@@ -62,7 +62,7 @@ function renderListLabels(source, clone, titleRange, styles) {
   }
   if (!lastTitleNode) return;
 
-  // Lay out the title and chips together, leaving the subtitle and row actions in place.
+  // Lay out the title and labels together, leaving the subtitle and row actions in place.
   for (let native = lastNativeTitleNode; !native.parentNode.contains(titleRange.endContainer); native = native.parentNode) {
     lastTitleNode = lastTitleNode.parentNode;
   }
@@ -83,19 +83,19 @@ function renderListLabels(source, clone, titleRange, styles) {
     range.setEndAfter(lastTitleNode);
     title.append(range.extractContents());
   }
-  const chips = document.createElement('span');
-  chips.className = 'gmlm-label-chips';
-  chips.append(...labels.map(match => makeLabelChip(match[1].trim(), styles)));
+  const labelGroup = document.createElement('span');
+  labelGroup.className = 'gmlm-list-labels';
+  labelGroup.append(...labels.map(match => makeListLabel(match[1].trim(), styles)));
   line.classList.add('gmlm-list-title-line');
-  line.append(title, chips);
-  return chips;
+  line.append(title, labelGroup);
+  return labelGroup;
 }
 
 function reserveLabelMenuSpace(rows) {
   const updates = [];
-  for (const { labelChips, menuControl } of rows) {
-    if (!labelChips || !menuControl) continue;
-    const line = labelChips.parentElement;
+  for (const { labelGroup, menuControl } of rows) {
+    if (!labelGroup || !menuControl) continue;
+    const line = labelGroup.parentElement;
     const bounds = line.getBoundingClientRect();
     const menu = menuControl.getBoundingClientRect();
     const style = getComputedStyle(line);
@@ -105,7 +105,7 @@ function reserveLabelMenuSpace(rows) {
     // Maps can place the menu over the row instead of reserving space in its layout.
     const space = menu.width && menu.height ? Math.max(0, Math.ceil(overlap - edgeInset + 4)) : 0;
     const margin = space ? `${space}px` : '';
-    if (labelChips.style.marginInlineEnd !== margin) updates.push([labelChips, margin]);
+    if (labelGroup.style.marginInlineEnd !== margin) updates.push([labelGroup, margin]);
   }
-  for (const [chips, margin] of updates) chips.style.marginInlineEnd = margin;
+  for (const [labelGroup, margin] of updates) labelGroup.style.marginInlineEnd = margin;
 }

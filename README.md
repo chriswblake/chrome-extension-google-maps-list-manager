@@ -9,9 +9,9 @@ Each can be enabled/disabled in the settings.
 
 - [x] Add an open text "Search" box above the list. Searches titles.
 - [x] Treat text in brackets as labels. Example: `List Name [food][okinawa]`
-  - Show labels as separate chips beside the list name. Keep the saved title unchanged.
-  - Set chip colors, icons, and text visibility with exact or wildcard rules. For example, `food` could show a fork icon with text, but `food/noodles` show just a noodles icon.
-  - Configure label prefix separators and let each rule hide the prefix on its chips. Default separators: `:` and `/`.
+  - Show labels beside the list name. Keep the saved title unchanged.
+  - Set label background colors, icons, and text visibility with exact or wildcard rules. For example, `food` could show a fork icon with text, but `food/noodles` show just a noodles icon.
+  - Configure label prefix separators and let each rule hide the prefix on its labels. Default separators: `:` and `/`.
 
 - [x]  Sort lists - Apply 1 or more layers of sorting. Example: `by prefix (asc) then alphabetically (desc)`
   - Alphabetically, asc/desc

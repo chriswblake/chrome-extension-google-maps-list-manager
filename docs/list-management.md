@@ -7,7 +7,7 @@ The list management toolbar sits below **New List** in the Google Maps left pane
 
 Search text and sort rules stay in the current Maps tab when you refresh or reopen **Saved**. Other tabs start with a blank search and no rules.
 
-Search, Sort, and label chips affect only **Lists**. You can still create lists, use list menus, and switch to **Labeled** or **Maps**. Turn off all three tools to return to the standard Google Maps Lists view.
+Search, Sort, and list labels affect only **Lists**. You can still create lists, use list menus, and switch to **Labeled** or **Maps**. Turn off all three tools to return to the standard Google Maps Lists view.
 
 ## Search list titles
 
@@ -20,16 +20,14 @@ Search, Sort, and label chips affect only **Lists**. You can still create lists,
 
 ## Add labels
 
-Show bracketed text as chips aligned to the right of each list title, without changing the saved title.
+Show bracketed text as labels aligned to the right of each list title, without changing the saved title.
 
 - A title can have several labels, such as `food`, `food/noodles`, or `c:okinawa`.
 - Empty brackets and brackets without a closing partner stay in the displayed title.
 
 1. Turn on **Show list labels** in the [toolbar popup](settings-panel.md) or [Options](settings-page.md).
 2. Edit a list title in Google Maps. Put each label in its own pair of brackets, as in `Beach Stops [food][c:okinawa]`.
-3. Open **Saved > Lists** to see the chips. To change their appearance, see [Style labels](list-styling.md#style-labels).
-
-![Bracketed labels in the editor and separate label chips beside the list name](images/add-labels.png)
+3. Open **Saved > Lists** to see the labels. To change their appearance, see [Style labels](list-styling.md#style-labels).
 
 ## Sort lists
 

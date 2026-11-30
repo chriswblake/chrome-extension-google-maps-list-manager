@@ -11,7 +11,7 @@
   overflow-wrap: anywhere;
 }
 
-.gmlm-label-chips {
+.gmlm-list-labels {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -20,7 +20,7 @@
   max-inline-size: 50%;
 }
 
-.gmlm-label-chip {
+.gmlm-list-label {
   display: inline-flex;
   position: relative;
   align-items: center;
@@ -36,7 +36,7 @@
   overflow-wrap: anywhere;
 }
 
-.gmlm-label-chip svg {
+.gmlm-list-label svg {
   flex: none;
   width: 1em;
   height: 1em;

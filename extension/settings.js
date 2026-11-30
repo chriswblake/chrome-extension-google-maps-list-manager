@@ -179,15 +179,15 @@ function renderLabelPreviews(rules) {
     }
     const prefixed = rule.hidePrefix && samples.find(sample => withoutLabelPrefix(sample, styles.separators) !== sample);
     const label = prefixed || samples[0];
-    const chip = makeLabelChip(label, styles);
-    if (chip.lastChild.nodeType === Node.TEXT_NODE) {
+    const element = makeListLabel(label, styles);
+    if (element.lastChild.nodeType === Node.TEXT_NODE) {
       const text = document.createElement('span');
       text.className = 'rule-preview-text';
-      text.textContent = chip.lastChild.textContent;
-      chip.lastChild.replaceWith(text);
-      chip.title = text.textContent;
+      text.textContent = element.lastChild.textContent;
+      element.lastChild.replaceWith(text);
+      element.title = text.textContent;
     }
-    preview.replaceChildren(chip);
+    preview.replaceChildren(element);
   });
 }
 
