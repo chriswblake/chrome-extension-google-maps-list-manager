@@ -3,7 +3,6 @@ const errorMessage = document.querySelector('#settings-error');
 const labelRuleList = document.querySelector('#label-rules');
 const labelRuleTemplate = document.querySelector('#label-rule');
 const addLabelRule = document.querySelector('#add-label-rule');
-const labelPreview = document.querySelector('#label-preview');
 const sectionButtons = document.querySelectorAll('nav button');
 const iconPicker = document.querySelector('#icon-picker');
 const iconLibraries = document.querySelector('#icon-libraries');
@@ -31,7 +30,7 @@ async function loadSetting() {
     }
     for (const rule of readLabelStyleRules(settings.labelStyleRules)) appendLabelRule(rule);
     updateLabelRuleOrder();
-    renderLabelPreview(readLabelRules());
+    renderLabelPreviews(readLabelRules());
     addLabelRule.disabled = false;
   } catch {
     errorMessage.textContent = 'Could not load settings.';
@@ -134,23 +133,27 @@ function readLabelRules() {
   });
 }
 
-function renderLabelPreview(rules) {
-  const styles = compileLabelStyles(rules);
+function renderLabelPreviews(rules) {
   const examples = ['food', 'food/noodles', 'c:okinawa', 'city:tokyo'];
-  const matchingStyle = label => styles.find(style => style.matches(label.toLowerCase()));
-  const shownStyles = new Set(examples.map(matchingStyle));
-  for (const rule of styles) {
-    if (!shownStyles.has(rule)) {
-      const sample = rule.pattern.replaceAll('*', 'example');
-      if (matchingStyle(sample) === rule) examples.push(sample);
+  rules.forEach((rule, index) => {
+    const styles = compileLabelStyles([{ ...rule, pattern: rule.pattern.trim() || 'Example' }]);
+    const preview = labelRuleList.children[index].querySelector('.rule-preview');
+    const label = examples.find(styles[0].matches) ?? styles[0].pattern.replaceAll('*', 'example');
+    const chip = makeLabelChip(label, styles);
+    if (chip.lastChild.nodeType === Node.TEXT_NODE) {
+      const text = document.createElement('span');
+      text.className = 'rule-preview-text';
+      text.textContent = chip.lastChild.textContent;
+      chip.lastChild.replaceWith(text);
+      chip.title = text.textContent;
     }
-  }
-  labelPreview.replaceChildren(...examples.map(label => makeLabelChip(label, styles)));
+    preview.replaceChildren(chip);
+  });
 }
 
 async function saveLabelRules() {
   const labelStyleRules = readLabelRules();
-  renderLabelPreview(labelStyleRules);
+  renderLabelPreviews(labelStyleRules);
   try {
     await chrome.storage.local.set({ labelStyleRules });
     errorMessage.hidden = true;
@@ -267,7 +270,7 @@ labelRuleList.addEventListener('input', event => {
   if (event.target.name === 'pattern') void saveLabelRules();
   if (event.target.name === 'color') {
     event.target.nextElementSibling.textContent = event.target.value;
-    renderLabelPreview(readLabelRules());
+    renderLabelPreviews(readLabelRules());
   }
 });
 labelRuleList.addEventListener('change', event => {

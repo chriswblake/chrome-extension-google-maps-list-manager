@@ -38,12 +38,11 @@
           <p>First matching rule wins. Use <code>*</code> to match any text.</p>
           <table class="label-rules" aria-label="Label style rules">
             <thead>
-              <tr><th scope="col">Pattern</th><th scope="col">Chip color</th><th scope="col">Icon</th><th scope="col">Hide text</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+              <tr><th scope="col">Pattern</th><th scope="col">Chip color</th><th scope="col">Icon</th><th scope="col">Hide text</th><th scope="col">Preview</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
             </thead>
             <tbody id="label-rules"></tbody>
           </table>
           <button id="add-label-rule" type="button" disabled>Add rule</button>
-          <div class="label-preview" aria-label="Preview"><strong>Preview:</strong><span id="label-preview"></span></div>
         </section>
       </div>
       <p id="settings-error" role="status" hidden></p>
@@ -59,6 +58,7 @@
         <td><label class="chip-color"><input aria-label="Chip color" name="color" type="color"><span aria-hidden="true"></span></label></td>
         <td><button class="choose-icon" type="button" aria-haspopup="dialog"><span></span></button></td>
         <td><input aria-label="Hide text" name="hideText" type="checkbox"></td>
+        <td class="rule-preview"></td>
         <td>
           <details class="rule-actions">
             <summary aria-label="Rule actions" title="Rule actions">&hellip;</summary>
