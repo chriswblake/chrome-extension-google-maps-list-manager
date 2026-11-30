@@ -31,6 +31,50 @@ chrome.runtime.onInstalled.addListener(async () => {
   }
 });
 
+const listViewFields = {
+  search: value => typeof value === 'string',
+  sort: value => Array.isArray(value) && value.every(rule =>
+    Array.isArray(rule) && rule.length === 2 &&
+    ['title', 'prefix', 'label'].includes(rule[0]) && ['asc', 'desc'].includes(rule[1])
+  )
+};
+
+function listViewKeys(tabId) {
+  return Object.keys(listViewFields).map(field => [field, `saved-view:${tabId}:${field}`]);
+}
+
+chrome.tabs.onRemoved.addListener(async tabId => {
+  try {
+    await chrome.storage.session.remove(listViewKeys(tabId).map(([, key]) => key));
+  } catch {
+    console.debug('Could not clear the closed tab’s Saved view.');
+  }
+});
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (!['get-list-view', 'set-list-view'].includes(message?.type) ||
+      sender.tab?.id === undefined || sender.frameId !== 0 ||
+      !/^https:\/\/www\.google\.com\/maps(?:[/?#]|$)/.test(sender.url ?? '')) return;
+
+  const keys = listViewKeys(sender.tab.id);
+  (async () => {
+    try {
+      if (message.type === 'get-list-view') {
+        const values = await chrome.storage.session.get(keys.map(([, key]) => key));
+        sendResponse(Object.fromEntries(keys.map(([field, key]) => [field, values[key] ?? null])));
+      } else {
+        const entry = keys.find(([field]) => field === message.field);
+        if (!entry || !listViewFields[entry[0]](message.value)) return sendResponse(false);
+        await chrome.storage.session.set({ [entry[1]]: message.value });
+        sendResponse(true);
+      }
+    } catch {
+      sendResponse(null);
+    }
+  })();
+  return true;
+});
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const tabId = sender.tab?.id;
   const count = message?.count;

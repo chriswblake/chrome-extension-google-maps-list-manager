@@ -1,11 +1,13 @@
-const toggle = document.querySelector('#search-list-titles');
+const toggles = document.querySelectorAll('[data-setting]');
 const errorMessage = document.querySelector('#settings-error');
 
 async function loadSetting() {
   try {
-    const { searchListTitles } = await chrome.storage.local.get('searchListTitles');
-    toggle.checked = searchListTitles === true;
-    toggle.disabled = false;
+    const settings = await chrome.storage.local.get(Array.from(toggles, toggle => toggle.dataset.setting));
+    for (const toggle of toggles) {
+      toggle.checked = settings[toggle.dataset.setting] === true;
+      toggle.disabled = false;
+    }
   } catch {
     errorMessage.textContent = 'Could not load settings.';
     errorMessage.hidden = false;
@@ -13,15 +15,20 @@ async function loadSetting() {
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && changes.searchListTitles) {
-    toggle.checked = changes.searchListTitles.newValue === true;
+  if (area !== 'local') return;
+  for (const toggle of toggles) {
+    const change = changes[toggle.dataset.setting];
+    if (change) toggle.checked = change.newValue === true;
   }
 });
 
-toggle.addEventListener('change', async () => {
+document.addEventListener('change', async event => {
+  const toggle = event.target;
+  const key = toggle.dataset.setting;
+  if (!key) return;
   const enabled = toggle.checked;
   try {
-    await chrome.storage.local.set({ searchListTitles: enabled });
+    await chrome.storage.local.set({ [key]: enabled });
     errorMessage.hidden = true;
   } catch {
     toggle.checked = !enabled;

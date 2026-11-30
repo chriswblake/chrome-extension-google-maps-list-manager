@@ -4,8 +4,18 @@
 
 ## List Management
 
-- [x] Add an open text "Search" box above the list. Searches titles.
+A toolbar is placed in the **Lists** area between the `+ New List` button and the **actual lists** area.
+Each can be enabled/disabled in the settings.
 
+- [x] Add an open text "Search" box above the list. Searches titles.
+- [x]  Sort lists - Apply 1 or more layers of sorting. Example: `by prefix (asc) then alphabetically (desc)`
+  - Alphabetically, asc/desc
+  - By Prefix, asc/desc
+  - By Label, asc/desc
+
+## Docs
+
+- [List Management](docs/list-management.md)
 ## Contributing
 
 Contributions are welcome.
