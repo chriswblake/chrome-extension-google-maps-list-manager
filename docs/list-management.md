@@ -7,6 +7,8 @@ The list management toolbar sits below **New List** in the Google Maps left pane
 
 Search text and sort rules stay in the current Maps tab when you refresh or reopen **Saved**. Other tabs start with a blank search and no rules.
 
+Search and Sort affect only **Lists**. You can still create lists, use list menus, and switch to **Labeled** or **Maps**. Turn off both tools to return to the standard Google Maps Lists view.
+
 ## Search list titles
 
 **Search** appears below **New List** and filters list titles as you type. It matches any part of a title, regardless of capitalization. Search is off by default.

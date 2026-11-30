@@ -4,7 +4,6 @@ const sortCollator = new Intl.Collator(undefined, { sensitivity: 'base', numeric
 let sortEnabled = false;
 let sortBox;
 let sortPanel;
-const originalSortRows = new Map();
 
 async function watchListSortSetting() {
   const setEnabled = value => {
@@ -53,7 +52,7 @@ function matchListSortStyle(newList) {
   }
 }
 
-function createListSort(anchor) {
+function createListSort(toolbar) {
   const box = document.createElement('details');
   box.className = 'gmlm-list-sort';
   const summary = document.createElement('summary');
@@ -104,7 +103,7 @@ function createListSort(anchor) {
   }
   updateSummary();
   box.append(summary, rules, add);
-  anchor.before(box);
+  toolbar.append(box);
   return box;
 }
 
@@ -118,77 +117,38 @@ function listSortKeys(title) {
   };
 }
 
-function reorderListRows(current, desired) {
-  const moves = [];
-  const active = document.activeElement;
-  for (const [index, row] of current.entries()) {
-    if (row === desired[index]) continue;
-    // Replace only row slots; keep native headers, separators and pagination sentinels in place.
-    const slot = document.createComment('');
-    row.replaceWith(slot);
-    moves.push([slot, desired[index]]);
-  }
-  for (const [slot, row] of moves) slot.replaceWith(row);
-  if (active?.isConnected && document.activeElement !== active) active.focus({ preventScroll: true });
-}
-
-function restoreListOrder() {
-  for (const [parent, rows] of originalSortRows) {
-    const desired = rows.filter(row => row.parentElement === parent);
-    const tracked = new Set(desired);
-    reorderListRows(Array.from(parent.children).filter(row => tracked.has(row)), desired);
-  }
-  originalSortRows.clear();
-}
-
-function updateListSort(lists, rows) {
-  if (!sortEnabled || !lists || sortPanel !== lists.panel) {
-    restoreListOrder();
+function updateListSort(lists, toolbar) {
+  if (!sortEnabled || !toolbar || sortPanel !== lists.panel) {
     sortBox?.remove();
     sortBox = undefined;
     sortPanel = undefined;
-    if (!sortEnabled || !lists) return;
+    if (!sortEnabled || !toolbar) return;
   }
   if (!sortBox?.isConnected) {
-    const anchor = listToolbarAnchor(lists, rows);
-    if (!anchor) return;
-    sortBox = createListSort(anchor);
+    sortBox = createListSort(toolbar);
     sortPanel = lists.panel;
   }
   matchListSortStyle(lists.newList);
+}
 
-  const rules = readSortRules(sortBox);
-  if (!rules.length) {
-    restoreListOrder();
-    return;
-  }
-
+function sortOverlayRows(rows) {
+  const rules = sortBox ? readSortRules(sortBox) : [];
+  if (!rules.length) return rows;
   const groups = new Map();
-  const keys = new Map();
-  for (const [row, title] of rows) {
-    const parent = row.parentElement;
-    if (!groups.has(parent)) groups.set(parent, []);
-    groups.get(parent).push(row);
-    keys.set(row, listSortKeys(title));
+  for (const row of rows) {
+    if (!groups.has(row.group)) groups.set(row.group, []);
+    groups.get(row.group).push({ row, keys: listSortKeys(row.title) });
   }
-  for (const parent of originalSortRows.keys()) {
-    if (!groups.has(parent) && !parent.isConnected) originalSortRows.delete(parent);
-  }
-  for (const [parent, current] of groups) {
-    const original = (originalSortRows.get(parent) ?? []).filter(row => row.parentElement === parent && keys.has(row));
-    const known = new Set(original);
-    original.push(...current.filter(row => !known.has(row)));
-    originalSortRows.set(parent, original);
-    const desired = [...original].sort((a, b) => {
+  return Array.from(groups.values()).flatMap(group =>
+    group.sort((a, b) => {
       for (const [field, direction] of rules) {
-        const left = keys.get(a)[field];
-        const right = keys.get(b)[field];
+        const left = a.keys[field];
+        const right = b.keys[field];
         if (Boolean(left) !== Boolean(right)) return left ? -1 : 1;
         const comparison = sortCollator.compare(left, right);
         if (comparison) return direction === 'desc' ? -comparison : comparison;
       }
       return 0;
-    });
-    reorderListRows(current, desired);
-  }
+    }).map(entry => entry.row)
+  );
 }

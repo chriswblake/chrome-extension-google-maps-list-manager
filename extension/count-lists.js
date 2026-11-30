@@ -10,7 +10,7 @@ function readLists() {
 
   const newList = Array.from(document.querySelectorAll('button, [role="button"]')).find(button =>
     /^(?:\+\s*)?new list$/i.test((button.getAttribute('aria-label') || button.textContent).trim()) &&
-    isVisible(button)
+    !button.closest('.gmlm-list-overlay') && isVisible(button)
   );
   if (!newList) return null;
 
@@ -18,7 +18,8 @@ function readLists() {
   const counts = new Set();
   // Maps gives each rendered list a place-count line, sometimes split across nested spans.
   for (const element of panel.querySelectorAll('div, span, p')) {
-    if (placeCount.test(element.textContent.trim()) && isVisible(element)) counts.add(element);
+    if (placeCount.test(element.textContent.trim()) &&
+        !element.closest('.gmlm-list-overlay') && isVisible(element)) counts.add(element);
   }
   for (const element of counts) {
     for (let parent = element.parentElement; parent && parent !== panel; parent = parent.parentElement) {
@@ -30,8 +31,7 @@ function readLists() {
 
 function findScroller(entry) {
   for (let element = entry?.parentElement; element && element !== document.body; element = element.parentElement) {
-    if (element.scrollHeight > element.clientHeight &&
-        /^(auto|scroll|overlay)$/.test(getComputedStyle(element).overflowY)) {
+    if (/^(auto|scroll|overlay)$/.test(getComputedStyle(element).overflowY)) {
       return element;
     }
   }
@@ -59,14 +59,14 @@ function loadMoreLists(scroller, count) {
     }
     preload = undefined;
   }
-  if (!scroller || preload?.cancelled) return;
+  if (!scroller || scroller.scrollHeight <= scroller.clientHeight || preload?.cancelled) return;
 
   const view = location.pathname + location.search;
   if (lastProbe?.view === view && lastProbe.count === count) return;
   if (!preload) {
     const run = { scroller, interaction: new AbortController() };
     const cancel = event => {
-      if (!event.isTrusted) return;
+      if (!event.isTrusted || nativeMenu) return;
       run.cancelled = true;
       finishScroll(run, false);
       run.interaction.abort();
@@ -85,10 +85,7 @@ function loadMoreLists(scroller, count) {
   // Intersection observers can see this frame; scroll events run before the next animation frame callback.
   scroller.scrollTo({ top: scroller.scrollHeight, behavior: 'instant' });
   lastProbe = { view, count };
-  run.restoreFrame = requestAnimationFrame(() => {
-    finishScroll(run, true);
-    applyListSearch();
-  });
+  run.restoreFrame = requestAnimationFrame(() => finishScroll(run, true));
 }
 
 let framePending = false;
@@ -99,16 +96,12 @@ function scheduleCount() {
   framePending = true;
   requestAnimationFrame(async () => {
     framePending = false;
-    showUnfilteredLists();
     const lists = readLists();
     const count = lists?.counts.size ?? null;
-    if (listViewReady) {
-      const rows = readListRows(lists);
-      updateListSearch(lists, rows);
-      updateListSort(lists, rows);
+    const covered = listViewReady && updateListOverlay(lists);
+    if (!lists || (!nativeMenu && (covered || (listViewReady && !searchEnabled && !sortEnabled)))) {
+      loadMoreLists(lists?.scroller ?? null, count);
     }
-    loadMoreLists(lists?.scroller ?? null, count);
-    if (preload?.restoreFrame === undefined) applyListSearch();
     if (count === lastCount) return;
     lastCount = count;
     try {
@@ -121,13 +114,16 @@ function scheduleCount() {
   });
 }
 
-const observer = new MutationObserver(scheduleCount);
+const observer = new MutationObserver(records => {
+  if (records.some(({ target }) => !(target.parentElement?.closest('.gmlm-list-overlay') ||
+      target.closest?.('.gmlm-list-overlay')))) scheduleCount();
+});
 observer.observe(document.body, {
   childList: true,
   subtree: true,
   characterData: true,
   attributes: true,
-  attributeFilter: ['aria-label', 'class', 'hidden', 'style']
+  attributeFilter: ['aria-hidden', 'aria-label', 'aria-modal', 'class', 'hidden', 'open', 'role', 'style']
 });
 scheduleCount();
 void loadListViewState();

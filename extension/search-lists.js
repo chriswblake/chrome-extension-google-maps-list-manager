@@ -1,12 +1,9 @@
 const listRow = 'li, article, [role="listitem"]';
 const listControl = 'button, a[href], [role="button"], [role="link"]';
-const searchHidden = 'data-gmlm-search-hidden';
 
 let searchEnabled = false;
 let searchBox;
 let searchPanel;
-let searchRows = new Map();
-const filteredRows = new Set();
 
 async function watchListSearchSetting() {
   const setEnabled = value => {
@@ -24,28 +21,6 @@ async function watchListSearchSetting() {
   } catch (error) {
     console.debug('Could not load the list search setting.', error);
   }
-}
-
-function showUnfilteredLists() {
-  for (const row of filteredRows) row.removeAttribute(searchHidden);
-  filteredRows.clear();
-}
-
-function applyListSearch() {
-  if (!searchBox) return;
-  const query = searchBox.firstElementChild.value.trim().toLowerCase();
-  let matches = 0;
-  for (const [row, title] of searchRows) {
-    if (!title.includes(query)) {
-      row.setAttribute(searchHidden, '');
-      filteredRows.add(row);
-    } else {
-      matches++;
-    }
-  }
-  const status = searchBox.lastElementChild;
-  const message = query && matches === 0 ? 'No matches in loaded lists.' : '';
-  if (status.textContent !== message) status.textContent = message;
 }
 
 function findRowSlot(row, branchCounts, { panel, scroller, newList }) {
@@ -89,26 +64,14 @@ function readListRows(lists) {
   return rows;
 }
 
-function listToolbarAnchor(lists, rows) {
-  const { newList, counts } = lists;
-  let branch = rows.keys().next().value ?? counts.values().next().value;
-  if (!branch) return null;
-  while (branch.parentElement && !branch.parentElement.contains(newList)) branch = branch.parentElement;
-  return branch.parentElement && !branch.contains(newList) ? branch : null;
-}
-
-function updateListSearch(lists, rows) {
-  if (!searchEnabled || !lists || searchPanel !== lists.panel) {
+function updateListSearch(lists, toolbar) {
+  if (!searchEnabled || !toolbar || searchPanel !== lists.panel) {
     searchBox?.remove();
     searchBox = undefined;
     searchPanel = undefined;
-    searchRows.clear();
-    if (!searchEnabled || !lists) return;
+    if (!searchEnabled || !toolbar) return;
   }
-  searchRows = new Map(Array.from(rows, ([row, title]) => [row, title.toLowerCase()]));
   if (searchBox?.isConnected) return;
-  const anchor = listToolbarAnchor(lists, rows);
-  if (!anchor) return;
   searchBox = document.createElement('div');
   searchBox.className = 'gmlm-list-search';
   const input = document.createElement('input');
@@ -123,6 +86,6 @@ function updateListSearch(lists, rows) {
   const status = document.createElement('div');
   status.setAttribute('role', 'status');
   searchBox.append(input, status);
-  anchor.before(searchBox);
+  toolbar.prepend(searchBox);
   searchPanel = lists.panel;
 }
