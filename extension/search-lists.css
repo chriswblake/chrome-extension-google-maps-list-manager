@@ -1,16 +1,16 @@
 .gmlm-list-search,
-.gmlm-list-sort {
+.gmlm-list-tool {
   margin: 12px 24px 8px;
 }
 
-.gmlm-list-sort {
+.gmlm-list-tool {
   font-family: var(--gmlm-sort-font);
   font-size: var(--gmlm-sort-size);
 }
 
-.gmlm-list-sort summary,
+.gmlm-list-tool > summary,
 .gmlm-list-sort button,
-.gmlm-list-sort select {
+.gmlm-list-tool select {
   box-sizing: border-box;
   min-block-size: 36px;
   padding: 8px 12px;
@@ -22,7 +22,7 @@
   cursor: pointer;
 }
 
-.gmlm-list-sort summary,
+.gmlm-list-tool > summary,
 .gmlm-list-sort > button {
   border-color: transparent;
   background-color: var(--gmlm-sort-fill, #cef4fa);
@@ -30,7 +30,7 @@
   font-weight: var(--gmlm-sort-weight, 600);
 }
 
-.gmlm-list-sort summary {
+.gmlm-list-tool > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -39,11 +39,11 @@
   list-style: none;
 }
 
-.gmlm-list-sort summary::-webkit-details-marker {
+:is(.gmlm-list-tool, .gmlm-list-group) > summary::-webkit-details-marker {
   display: none;
 }
 
-.gmlm-list-sort summary::after {
+.gmlm-list-tool > summary::after {
   content: '';
   width: 7px;
   height: 7px;
@@ -52,7 +52,7 @@
   transform: rotate(45deg);
 }
 
-.gmlm-list-sort[open] summary::after {
+.gmlm-list-tool[open] > summary::after {
   transform: rotate(225deg);
 }
 
@@ -71,9 +71,67 @@
   color: var(--gmlm-sort-ink, #006d78);
 }
 
-.gmlm-list-sort :is(summary, button, select):focus-visible {
+.gmlm-list-tool :is(summary, button, select):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
+}
+
+.gmlm-list-group-controls select {
+  margin: 8px 4px 0 0;
+  max-inline-size: 100%;
+}
+
+.gmlm-list-group-controls select:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+.gmlm-list-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding-inline: 16px;
+  border-block-start: 1px solid rgba(95, 99, 104, .24);
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+
+.gmlm-list-group > summary:hover {
+  background-color: rgba(95, 99, 104, .12);
+}
+
+.gmlm-list-group > summary::before {
+  content: '';
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  inline-size: 7px;
+  block-size: 7px;
+  flex: none;
+  transform: rotate(-45deg);
+}
+
+.gmlm-list-group > summary:dir(rtl)::before {
+  transform: rotate(135deg);
+}
+
+.gmlm-list-group[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.gmlm-list-group > summary > span {
+  overflow-wrap: anywhere;
+}
+
+.gmlm-list-group > summary > small {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.gmlm-list-group > summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
 }
 
 .gmlm-list-search input {

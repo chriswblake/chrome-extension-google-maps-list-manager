@@ -21,7 +21,7 @@ async function watchListSortSetting() {
   }
 }
 
-function sortSelect(label, options) {
+function listToolSelect(label, options) {
   const select = document.createElement('select');
   select.setAttribute('aria-label', label);
   for (const [value, text] of Object.entries(options)) select.add(new Option(text, value));
@@ -35,7 +35,7 @@ function readSortRules(box) {
   });
 }
 
-function matchListSortStyle(newList) {
+function matchListToolStyle(box, newList) {
   const nativeStyle = getComputedStyle(newList);
   // Maps can paint the button on a different layer, leaving its clickable element transparent.
   const hasFill = !/^(?:transparent|rgba\(.*,\s*0\))$/.test(nativeStyle.backgroundColor);
@@ -48,13 +48,13 @@ function matchListSortStyle(newList) {
     '--gmlm-sort-weight': hasFill ? nativeStyle.fontWeight : ''
   };
   for (const [name, value] of Object.entries(styles)) {
-    if (sortBox.style.getPropertyValue(name) !== value) sortBox.style.setProperty(name, value);
+    if (box.style.getPropertyValue(name) !== value) box.style.setProperty(name, value);
   }
 }
 
 function createListSort(toolbar) {
   const box = document.createElement('details');
-  box.className = 'gmlm-list-sort';
+  box.className = 'gmlm-list-sort gmlm-list-tool';
   const summary = document.createElement('summary');
   summary.textContent = 'Sort';
   const rules = document.createElement('ol');
@@ -72,8 +72,8 @@ function createListSort(toolbar) {
   add.textContent = 'Add sort rule';
   const appendRule = (sortBy, order) => {
     const rule = document.createElement('li');
-    const field = sortSelect('Sort by', sortFields);
-    const direction = sortSelect('Sort direction', { asc: 'Ascending', desc: 'Descending' });
+    const field = listToolSelect('Sort by', sortFields);
+    const direction = listToolSelect('Sort direction', { asc: 'Ascending', desc: 'Descending' });
     field.value = sortBy;
     direction.value = order;
     rule.addEventListener('change', rulesChanged);
@@ -128,27 +128,29 @@ function updateListSort(lists, toolbar) {
     sortBox = createListSort(toolbar);
     sortPanel = lists.panel;
   }
-  matchListSortStyle(lists.newList);
+  matchListToolStyle(sortBox, lists.newList);
 }
 
-function sortOverlayRows(rows) {
-  const rules = sortBox ? readSortRules(sortBox) : [];
+function sortListRows(rows, rules) {
+  if (!rules.length) return rows;
+  return rows.map(row => ({ row, keys: listSortKeys(row.title) })).sort((a, b) => {
+    for (const [field, direction] of rules) {
+      const left = a.keys[field];
+      const right = b.keys[field];
+      if (Boolean(left) !== Boolean(right)) return left ? -1 : 1;
+      const comparison = sortCollator.compare(left, right);
+      if (comparison) return direction === 'desc' ? -comparison : comparison;
+    }
+    return 0;
+  }).map(entry => entry.row);
+}
+
+function sortOverlayRows(rows, rules) {
   if (!rules.length) return rows;
   const groups = new Map();
   for (const row of rows) {
     if (!groups.has(row.group)) groups.set(row.group, []);
-    groups.get(row.group).push({ row, keys: listSortKeys(row.title) });
+    groups.get(row.group).push(row);
   }
-  return Array.from(groups.values()).flatMap(group =>
-    group.sort((a, b) => {
-      for (const [field, direction] of rules) {
-        const left = a.keys[field];
-        const right = b.keys[field];
-        if (Boolean(left) !== Boolean(right)) return left ? -1 : 1;
-        const comparison = sortCollator.compare(left, right);
-        if (comparison) return direction === 'desc' ? -comparison : comparison;
-      }
-      return 0;
-    }).map(entry => entry.row)
-  );
+  return Array.from(groups.values()).flatMap(group => sortListRows(group, rules));
 }

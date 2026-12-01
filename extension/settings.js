@@ -3,7 +3,7 @@ const errorMessage = document.querySelector('#settings-error');
 const labelRuleList = document.querySelector('#label-rules');
 const labelRuleTemplate = document.querySelector('#label-rule');
 const addLabelRule = document.querySelector('#add-label-rule');
-const labelPrefixInput = document.querySelector('#label-prefix-separators');
+const prefixInputs = document.querySelectorAll('[data-prefix-setting]');
 const sectionButtons = document.querySelectorAll('nav button');
 const iconPicker = document.querySelector('#icon-picker');
 const iconLibraries = document.querySelector('#icon-libraries');
@@ -19,20 +19,23 @@ let matchingIcons = [];
 let iconLibrary;
 let draggedRule;
 let dropRule;
-let labelPrefixSeparators = defaultLabelPrefixSeparators;
+let labelPrefixSeparators = defaultPrefixSeparators;
 
 async function loadSetting() {
   try {
     const settings = await chrome.storage.local.get([
-      ...Array.from(toggles, toggle => toggle.dataset.setting), 'labelStyleRules', 'labelPrefixSeparators'
+      ...Array.from(toggles, toggle => toggle.dataset.setting),
+      ...Array.from(prefixInputs, input => input.dataset.prefixSetting), 'labelStyleRules'
     ]);
     for (const toggle of toggles) {
       toggle.checked = settings[toggle.dataset.setting] === true;
       toggle.disabled = false;
     }
-    labelPrefixSeparators = parseLabelPrefixSeparators(settings.labelPrefixSeparators)?.join(' ') ?? defaultLabelPrefixSeparators;
-    labelPrefixInput.value = labelPrefixSeparators;
-    labelPrefixInput.disabled = false;
+    for (const input of prefixInputs) {
+      input.value = parsePrefixSeparators(settings[input.dataset.prefixSetting])?.join(' ') ?? defaultPrefixSeparators;
+      input.disabled = false;
+    }
+    labelPrefixSeparators = parsePrefixSeparators(settings.labelPrefixSeparators)?.join(' ') ?? defaultPrefixSeparators;
     for (const rule of readLabelStyleRules(settings.labelStyleRules)) appendLabelRule(rule);
     updateLabelRuleOrder();
     renderLabelPreviews(readLabelRules());
@@ -84,30 +87,35 @@ document.addEventListener('change', async event => {
   }
 });
 
-labelPrefixInput.addEventListener('keydown', event => {
-  if (event.key === 'Enter' && !event.isComposing) labelPrefixInput.blur();
-});
-labelPrefixInput.addEventListener('change', async () => {
-  const separators = parseLabelPrefixSeparators(labelPrefixInput.value);
-  if (!separators) {
-    errorMessage.textContent = 'Enter one character per separator, separated by spaces. Brackets cannot be separators.';
-    errorMessage.hidden = false;
-    labelPrefixInput.setAttribute('aria-invalid', 'true');
-    return;
-  }
-  const value = separators.join(' ');
-  labelPrefixInput.removeAttribute('aria-invalid');
-  try {
-    await chrome.storage.local.set({ labelPrefixSeparators: value });
-    labelPrefixSeparators = value;
-    if (parseLabelPrefixSeparators(labelPrefixInput.value)?.join(' ') === value) labelPrefixInput.value = value;
-    renderLabelPreviews(readLabelRules());
-    errorMessage.hidden = true;
-  } catch {
-    errorMessage.textContent = 'Could not save your label prefix separators.';
-    errorMessage.hidden = false;
-  }
-});
+for (const input of prefixInputs) {
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing) input.blur();
+  });
+  input.addEventListener('change', async () => {
+    const separators = parsePrefixSeparators(input.value);
+    if (!separators) {
+      errorMessage.textContent = 'Enter one character per separator, separated by spaces. Brackets cannot be separators.';
+      errorMessage.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      return;
+    }
+    const key = input.dataset.prefixSetting;
+    const value = separators.join(' ');
+    input.removeAttribute('aria-invalid');
+    try {
+      await chrome.storage.local.set({ [key]: value });
+      if (parsePrefixSeparators(input.value)?.join(' ') === value) input.value = value;
+      if (key === 'labelPrefixSeparators') {
+        labelPrefixSeparators = value;
+        renderLabelPreviews(readLabelRules());
+      }
+      errorMessage.hidden = true;
+    } catch {
+      errorMessage.textContent = 'Could not save your prefix separators.';
+      errorMessage.hidden = false;
+    }
+  });
+}
 
 function appendLabelRule(rule) {
   const row = labelRuleTemplate.content.firstElementChild.cloneNode(true);

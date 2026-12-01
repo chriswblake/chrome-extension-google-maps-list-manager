@@ -42,6 +42,7 @@ function hideListOverlay() {
   overlayPanel = undefined;
   updateListSearch(null, null);
   updateListSort(null, null);
+  updateListGroup(null, null);
 }
 
 function createListOverlay(panel) {
@@ -60,6 +61,8 @@ function createListOverlay(panel) {
     const control = event.target.closest(listControl);
     if (!control) return;
     event.preventDefault();
+    // Let only the native control handle the click, not a copied page handler.
+    event.stopPropagation();
     const action = overlaySources.get(control);
     if (!action?.control.isConnected || !nativeRows.has(action.row)) return;
     if (action.menu) {
@@ -81,7 +84,7 @@ function createListOverlay(panel) {
     if (lockedRows.has(action.row)) action.row.inert = false;
     action.control.click();
     scheduleCount();
-  });
+  }, true);
   overlay.append(create, toolbar, results);
   // Keep the fixed overlay in viewport coordinates, outside Maps' transformed panel.
   document.body.append(overlay);
@@ -147,24 +150,39 @@ function isListMenu(control) {
     /\b(?:more(?: options| actions)?|menu)\b/i.test(label);
 }
 
-function snapshotOverlayRows(rows) {
+function snapshotOverlayRows(rows, field) {
   const existing = new Map(cachedRows.map(entry => [entry.source, entry]));
   const styles = labelsEnabled ? labelStyles : null;
+  const separators = field === 'prefix' ? titleGroupSeparators : field === 'label' ? labelStyles.separators : null;
   return Array.from(rows, ([source, { title, titleRange }]) => {
     const signature = source.innerHTML;
     const previous = existing.get(source);
-    const reuse = previous?.signature === signature && previous.styles === styles;
-    const clone = reuse ? previous.clone : makeOverlayRow(source);
-    const labelGroup = reuse ? previous.labelGroup : styles && renderListLabels(source, clone, titleRange, styles);
-    const controls = listRowControls(source);
-    let menuControl;
-    for (const [index, control] of listRowControls(clone).entries()) {
-      if (!controls[index]) continue;
-      const menu = isListMenu(controls[index]);
-      if (menu) menuControl = control;
-      overlaySources.set(control, { control: controls[index], row: source, menu });
+    const reuse = previous?.signature === signature && previous.title === title &&
+      previous.styles === styles && previous.field === field && previous.separators === separators;
+    const variants = reuse ? previous.variants : new Map();
+    if (!reuse) {
+      const text = titleRange.toString();
+      const titleGroup = field === 'prefix' ? titlePrefixGroup(text, separators) : null;
+      const groups = field === 'label' ? labelPrefixGroups(text, separators) : new Map();
+      if (!groups.size) groups.set(titleGroup?.prefix ?? '', titleGroup);
+      for (const [name, group] of groups) {
+        const clone = makeOverlayRow(source);
+        const removals = styles && group?.values ? [] : group?.removals ?? [];
+        const labelGroup = (styles || removals.length) &&
+          renderListTitle(source, clone, titleRange, styles, removals, group?.values);
+        variants.set(name, { clone, labelGroup, title });
+      }
     }
-    return { source, title, signature, styles, clone, labelGroup, menuControl, group: source.parentElement };
+    const controls = listRowControls(source);
+    for (const variant of variants.values()) {
+      for (const [index, control] of listRowControls(variant.clone).entries()) {
+        if (!controls[index]) continue;
+        const menu = isListMenu(controls[index]);
+        if (menu) variant.menuControl = control;
+        overlaySources.set(control, { control: controls[index], row: source, menu });
+      }
+    }
+    return { source, title, signature, styles, field, separators, variants, group: source.parentElement };
   });
 }
 
@@ -190,7 +208,14 @@ function listOverlayBounds(lists) {
 }
 
 function hasListOverlayTools() {
-  return searchEnabled || sortEnabled || labelsEnabled;
+  return searchEnabled || sortEnabled || labelsEnabled || groupEnabled;
+}
+
+function replaceListChildren(container, children) {
+  if (children.length !== container.childElementCount ||
+      children.some((child, index) => container.children[index] !== child)) {
+    container.replaceChildren(...children);
+  }
 }
 
 function updateListOverlay(lists) {
@@ -229,7 +254,14 @@ function updateListOverlay(lists) {
     returnDeadline = cachedRows.length ? Date.now() + 1000 : 0;
     if (returnDeadline > Date.now()) setTimeout(scheduleCount, returnDeadline - Date.now());
   }
-  if (rows.size >= cachedRows.length || Date.now() >= returnDeadline) cachedRows = snapshotOverlayRows(rows);
+  const [, toolbar, results] = listOverlay.children;
+  updateListSearch(lists, toolbar);
+  updateListSort(lists, toolbar);
+  updateListGroup(lists, toolbar);
+  const [field, direction] = readListGrouping();
+  if (rows.size >= cachedRows.length || Date.now() >= returnDeadline || cachedRows[0]?.field !== field) {
+    cachedRows = snapshotOverlayRows(rows, field);
+  }
   setNativeNewList(lists.newList);
   if (nativeMenu?.popup && !isVisible(nativeMenu.popup)) closeNativeListMenu();
   if (nativeMenu && !nativeMenu.popup) {
@@ -278,24 +310,26 @@ function updateListOverlay(lists) {
     }
   }
 
-  const [, toolbar, results] = listOverlay.children;
-  updateListSearch(lists, toolbar);
-  updateListSort(lists, toolbar);
   const query = searchBox?.firstElementChild.value.trim().toLowerCase() ?? '';
-  const matches = sortOverlayRows(cachedRows.filter(row => row.title.toLowerCase().includes(query)));
-  const clones = matches.map(row => row.clone);
-  for (const { source, clone } of matches) {
-    clone.inert = !rows.has(source);
+  const matches = cachedRows.filter(row => row.title.toLowerCase().includes(query));
+  const sortRules = sortBox ? readSortRules(sortBox) : [];
+  const variants = [];
+  for (const { source, variants: copies } of matches) {
+    for (const variant of copies.values()) {
+      variant.clone.inert = !rows.has(source);
+      variants.push(variant);
+    }
   }
-  if (clones.length !== results.childElementCount || clones.some((clone, index) => results.children[index] !== clone)) {
-    results.replaceChildren(...clones);
-  }
+  const children = field === 'none' ?
+    sortOverlayRows(matches, sortRules).map(row => row.variants.get('').clone) :
+    renderListGroups(groupListRows(matches, direction, sortRules), field);
+  replaceListChildren(results, children);
   if (searchBox) {
     const status = searchBox.lastElementChild;
     const message = query && !matches.length ? 'No matches in loaded lists.' : '';
     if (status.textContent !== message) status.textContent = message;
   }
-  reserveLabelMenuSpace(matches);
+  reserveLabelMenuSpace(variants);
   return !dialogOpen;
 }
 

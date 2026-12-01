@@ -5,6 +5,13 @@ The settings page groups tools in a sidebar. The same controls are available in 
 1. In Chrome, right-click the extension icon.
 2. Choose **Options**.
 
+## Change title prefix separators
+
+Both `:` and `/` are enabled by default, so `Trips: Beach Stops` and `Trips / Beach Stops` have the same prefix. The first configured separator in the title ends the prefix. Spaces around it are ignored, and separators inside bracketed labels do not count.
+
+1. Open **List management** and enter one or more supported characters in **Title prefix separators**, with a space between each one. A space cannot itself be a separator.
+2. Use any configured separator between the prefix and name in your list titles.
+
 ## Configure label style rules
 
 Label style rules match the full text inside brackets, even when a label hides its prefix. See [Style labels](list-styling.md#style-labels) for matching examples.

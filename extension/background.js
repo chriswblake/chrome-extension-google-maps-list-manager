@@ -36,7 +36,13 @@ const listViewFields = {
   sort: value => Array.isArray(value) && value.every(rule =>
     Array.isArray(rule) && rule.length === 2 &&
     ['title', 'prefix', 'label'].includes(rule[0]) && ['asc', 'desc'].includes(rule[1])
-  )
+  ),
+  group: value => Array.isArray(value) && value.length === 2 &&
+    ['none', 'prefix', 'label'].includes(value[0]) && ['asc', 'desc'].includes(value[1]),
+  groupOpenStates: value => value !== null && typeof value === 'object' &&
+    ['prefix', 'label'].every(mode => Array.isArray(value[mode]) &&
+      value[mode].every(entry => Array.isArray(entry) && entry.length === 2 &&
+        typeof entry[0] === 'string' && typeof entry[1] === 'boolean'))
 };
 
 function listViewKeys(tabId) {

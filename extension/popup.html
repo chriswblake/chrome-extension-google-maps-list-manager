@@ -25,6 +25,14 @@
             <input data-setting="searchListTitles" type="checkbox" aria-label="Search list titles" disabled>
           </label>
           <label class="tool-setting">
+            <span><strong>Group lists</strong><small>Show group controls in the Lists toolbar.</small></span>
+            <input data-setting="groupLists" type="checkbox" aria-label="Group lists" disabled>
+          </label>
+          <label class="tool-setting">
+            <span><strong>Expand groups by default</strong><small>Start groups expanded unless you chose a state for them.</small></span>
+            <input data-setting="expandGroupsByDefault" type="checkbox" aria-label="Expand groups by default" disabled>
+          </label>
+          <label class="tool-setting">
             <span><strong>Sort lists</strong><small>Show sort controls in the Lists toolbar.</small></span>
             <input data-setting="sortLists" type="checkbox" aria-label="Sort lists" disabled>
           </label>
@@ -32,6 +40,9 @@
             <span><strong>Show list labels</strong><small>Show bracketed text as labels beside list names.</small></span>
             <input data-setting="showListLabels" type="checkbox" aria-label="Show list labels" disabled>
           </label>
+          <label class="prefix-setting" for="title-prefix-separators">Title prefix separators</label>
+          <input id="title-prefix-separators" data-prefix-setting="titlePrefixSeparators" type="text" aria-describedby="title-prefix-help" spellcheck="false" disabled>
+          <small class="prefix-help" id="title-prefix-help">Separate characters with spaces. Press Enter to save. Blank restores <code>: /</code>.</small>
         </section>
         <section class="settings-card" id="label-styling" aria-labelledby="label-styling-title" hidden>
           <h2 id="label-styling-title">Label style rules</h2>
@@ -43,9 +54,9 @@
             <tbody id="label-rules"></tbody>
           </table>
           <button id="add-label-rule" type="button" disabled>Add rule</button>
-          <label class="label-prefix-setting" for="label-prefix-separators">Label prefix separators</label>
-          <input id="label-prefix-separators" type="text" aria-describedby="label-prefix-help" spellcheck="false" disabled>
-          <small id="label-prefix-help">Separate characters with spaces. Press Enter to save. Blank restores <code>: /</code>.</small>
+          <label class="prefix-setting" for="label-prefix-separators">Label prefix separators</label>
+          <input id="label-prefix-separators" data-prefix-setting="labelPrefixSeparators" type="text" aria-describedby="label-prefix-help" spellcheck="false" disabled>
+          <small class="prefix-help" id="label-prefix-help">Separate characters with spaces. Press Enter to save. Blank restores <code>: /</code>.</small>
         </section>
       </div>
       <p id="settings-error" role="status" hidden></p>

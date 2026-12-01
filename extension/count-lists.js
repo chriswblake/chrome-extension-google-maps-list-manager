@@ -129,4 +129,5 @@ scheduleCount();
 void loadListViewState();
 void watchListSearchSetting();
 void watchListSortSetting();
+void watchListGroupSetting();
 void watchListLabelSettings();

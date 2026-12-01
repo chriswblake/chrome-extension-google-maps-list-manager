@@ -4,10 +4,10 @@ const legacyLabelIcons = {
   city: ['location_city', 'M3 21h18M5 21V8h7v13m0-9h7v9M7.5 11h2m-2 3h2m-2 3h2m5-2h2m-2 3h2']
 };
 const defaultLabelColor = '#dceef3';
-const defaultLabelPrefixSeparators = ': /';
+const defaultPrefixSeparators = ': /';
 
-function parseLabelPrefixSeparators(value) {
-  const separators = (typeof value === 'string' && value.trim() || defaultLabelPrefixSeparators).split(/\s+/);
+function parsePrefixSeparators(value) {
+  const separators = (typeof value === 'string' && value.trim() || defaultPrefixSeparators).split(/\s+/);
   return separators.every(separator => /^[^\s[\]]$/u.test(separator)) ? [...new Set(separators)] : null;
 }
 
@@ -76,11 +76,11 @@ function compileLabelStyles(rules, separators) {
   });
   return {
     rules: compiled,
-    separators: parseLabelPrefixSeparators(separators) ?? parseLabelPrefixSeparators(defaultLabelPrefixSeparators)
+    separators: parsePrefixSeparators(separators) ?? parsePrefixSeparators()
   };
 }
 
-function withoutLabelPrefix(label, separators) {
+function findPrefixSeparator(label, separators) {
   let first = label.length;
   let separatorLength = 0;
   for (const separator of separators) {
@@ -90,8 +90,12 @@ function withoutLabelPrefix(label, separators) {
       separatorLength = separator.length;
     }
   }
-  if (!first || !separatorLength) return label;
-  return label.slice(first + separatorLength).trim() || label;
+  return separatorLength ? [first, separatorLength] : null;
+}
+
+function withoutLabelPrefix(label, separators) {
+  const separator = findPrefixSeparator(label, separators);
+  return separator?.[0] > 0 ? label.slice(separator[0] + separator[1]).trim() || label : label;
 }
 
 function labelInk(color) {
@@ -102,7 +106,7 @@ function labelInk(color) {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue > 0.179 ? '#000' : '#fff';
 }
 
-function makeListLabel(label, { rules, separators }) {
+function makeListLabel(label, { rules, separators }, groupValue) {
   const normalized = label.toLowerCase();
   const rule = rules.find(({ matches }) => matches(normalized));
   const element = document.createElement('span');
@@ -121,7 +125,7 @@ function makeListLabel(label, { rules, separators }) {
     }));
     element.title = label;
   } else {
-    element.append(rule?.hidePrefix ? withoutLabelPrefix(label, separators) : label);
+    element.append(groupValue ?? (rule?.hidePrefix ? withoutLabelPrefix(label, separators) : label));
   }
   return element;
 }
