@@ -50,11 +50,23 @@ function createListOverlay(panel) {
   overlay.className = 'gmlm-list-overlay';
   overlay.setAttribute('aria-label', 'Saved lists');
   const toolbar = document.createElement('div');
+  toolbar.className = 'gmlm-list-toolbar';
+  const searchRow = document.createElement('div');
+  const toolsRow = document.createElement('div');
+  toolsRow.className = 'gmlm-list-tools';
+  toolsRow.addEventListener('toggle', ({ target }) => {
+    if (target.parentElement !== toolsRow || !target.open) return;
+    for (const tool of toolsRow.children) {
+      if (tool !== target) tool.open = false;
+    }
+  }, true);
   const create = document.createElement('button');
   create.type = 'button';
   create.className = 'gmlm-new-list';
   create.textContent = '+  New list';
   create.addEventListener('click', () => nativeNewList?.click());
+  searchRow.append(create);
+  toolbar.append(searchRow, toolsRow);
   const results = document.createElement('div');
   results.className = 'gmlm-list-results';
   results.addEventListener('click', event => {
@@ -85,7 +97,7 @@ function createListOverlay(panel) {
     action.control.click();
     scheduleCount();
   }, true);
-  overlay.append(create, toolbar, results);
+  overlay.append(toolbar, results);
   // Keep the fixed overlay in viewport coordinates, outside Maps' transformed panel.
   document.body.append(overlay);
   overlayPanel = panel;
@@ -254,10 +266,11 @@ function updateListOverlay(lists) {
     returnDeadline = cachedRows.length ? Date.now() + 1000 : 0;
     if (returnDeadline > Date.now()) setTimeout(scheduleCount, returnDeadline - Date.now());
   }
-  const [, toolbar, results] = listOverlay.children;
-  updateListSearch(lists, toolbar);
-  updateListSort(lists, toolbar);
-  updateListGroup(lists, toolbar);
+  const [toolbar, results] = listOverlay.children;
+  const [searchRow, toolsRow] = toolbar.children;
+  updateListSearch(lists, searchRow);
+  updateListSort(lists, toolsRow);
+  updateListGroup(lists, toolsRow);
   const [field, direction] = readListGrouping();
   if (rows.size >= cachedRows.length || Date.now() >= returnDeadline || cachedRows[0]?.field !== field) {
     cachedRows = snapshotOverlayRows(rows, field);

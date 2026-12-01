@@ -1,6 +1,6 @@
 # List Management
 
-The list management toolbar sits below **New List** in the Google Maps left panel.
+The Lists toolbar puts **Search** beside **New list**, with **Group** and **Sort** side by side below it when enabled. Opening either one closes the other. When expanded, the field and direction sit on the same line.
 
 1. Enable the tools you want in [settings](settings-page.md).
 2. In Google Maps, open **Lists** in the left panel.
@@ -11,7 +11,7 @@ Search, Group, Sort, and list labels affect only **Lists**. You can still create
 
 ## Search list titles
 
-**Search** appears below **New List** and filters list titles as you type. It matches any part of a title, regardless of capitalization. Search is off by default.
+**Search** filters list titles as you type. It matches any part of a title, regardless of capitalization. Search is off by default.
 
 1. Turn on **Search list titles** in the [toolbar popup](settings-panel.md) or [Options](settings-page.md).
 2. In Google Maps, open **Saved > Lists**.

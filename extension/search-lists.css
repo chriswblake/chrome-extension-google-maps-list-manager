@@ -1,6 +1,24 @@
+.gmlm-list-toolbar {
+  display: grid;
+  gap: 8px;
+  margin: 14px 24px 8px;
+}
+
+.gmlm-list-toolbar > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.gmlm-list-toolbar > div:empty {
+  display: none;
+}
+
 .gmlm-list-search,
-.gmlm-list-tool {
-  margin: 12px 24px 8px;
+.gmlm-list-tool,
+.gmlm-new-list:only-child {
+  flex: 1;
+  min-inline-size: 0;
 }
 
 .gmlm-list-tool {
@@ -8,18 +26,20 @@
   font-size: var(--gmlm-sort-size);
 }
 
-.gmlm-list-tool > summary,
-.gmlm-list-sort button,
-.gmlm-list-tool select {
+.gmlm-list-tool :is(summary, button, select) {
   box-sizing: border-box;
-  min-block-size: 36px;
-  padding: 8px 12px;
   border: 1px solid #819498;
   border-radius: var(--gmlm-sort-radius, 24px);
   background-color: transparent;
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+
+.gmlm-list-tool :is(button, select) {
+  min-block-size: 28px;
+  padding: 2px 6px;
+  font-size: .875em;
 }
 
 .gmlm-list-tool > summary,
@@ -34,8 +54,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-block-size: 40px;
-  padding-inline: 16px;
+  gap: 8px;
+  min-block-size: 34px;
+  padding: 4px 12px;
+  font-size: .9375em;
   list-style: none;
 }
 
@@ -45,6 +67,7 @@
 
 .gmlm-list-tool > summary::after {
   content: '';
+  flex: none;
   width: 7px;
   height: 7px;
   border: solid currentColor;
@@ -84,6 +107,54 @@
 .gmlm-list-group-controls select:disabled {
   opacity: .6;
   cursor: default;
+}
+
+@supports selector(details::details-content) {
+  .gmlm-list-toolbar > .gmlm-list-tools:not(:empty) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gmlm-list-tools > .gmlm-list-tool {
+    display: contents;
+  }
+
+  .gmlm-list-tools > .gmlm-list-tool > summary {
+    grid-row: 1;
+  }
+
+  .gmlm-list-tools > .gmlm-list-tool:only-child > summary,
+  .gmlm-list-tools > .gmlm-list-tool::details-content {
+    grid-column: 1 / -1;
+  }
+
+  .gmlm-list-tools > .gmlm-list-tool:not([open])::details-content {
+    display: none;
+  }
+
+  .gmlm-list-group-controls::details-content,
+  .gmlm-list-sort li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .gmlm-list-group-controls select,
+  .gmlm-list-sort li > * {
+    margin: 0;
+  }
+
+  .gmlm-list-tool select {
+    min-inline-size: 0;
+  }
+
+  .gmlm-list-sort ol {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-block-start: 0;
+    padding-inline-start: 0;
+  }
 }
 
 .gmlm-list-group > summary {
@@ -168,7 +239,6 @@
 
 .gmlm-new-list {
   min-height: 40px;
-  margin: 14px 24px 0;
   padding: 8px 16px;
   border: 0;
   border-radius: 24px;
@@ -176,6 +246,7 @@
   color: #004952;
   font: inherit;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 
