@@ -71,9 +71,8 @@ nav button[aria-pressed="true"] { font-weight: 700; }
 .label-rules .rule-option { width: 66px; text-align: center; }
 .label-rules th:last-child { width: 28px; }
 .label-rules td { padding: 0; }
-.label-prefix-setting { display: block; margin-top: 12px; }
-#label-prefix-help { display: block; color: var(--secondary); }
-#label-prefix-separators { max-width: 100%; margin-block: 4px; }
+.prefix-setting { display: block; margin-top: 12px; }
+.prefix-help { display: block; color: var(--secondary); }
 .rule-pattern { display: flex; align-items: center; }
 .rule-pattern input { min-width: 0; }
 .rule-drag-handle {
@@ -83,11 +82,11 @@ nav button[aria-pressed="true"] { font-weight: 700; }
 .label-rules tr.is-dragging .rule-drag-handle { cursor: grabbing; }
 .label-rules tr[data-drop-edge="before"] td { box-shadow: inset 0 2px var(--accent); }
 .label-rules tr[data-drop-edge="after"] td { box-shadow: inset 0 -2px var(--accent); }
-.label-rules input[type="text"], .label-color, .choose-icon, #icon-search, #label-prefix-separators {
+.label-rules input[type="text"], .label-color, .choose-icon, #icon-search, [data-prefix-setting] {
   width: 100%; min-height: 32px; border: 1px solid var(--border); border-radius: 7px;
   padding: 4px 7px; color: var(--text); background: var(--surface);
 }
-#label-prefix-separators { width: 160px; }
+[data-prefix-setting] { width: 160px; max-width: 100%; margin-block: 4px; }
 .label-color, .choose-icon { display: flex; align-items: center; gap: 5px; }
 .label-color input { flex: none; width: 14px; height: 18px; padding: 0; border: none; background: transparent; cursor: pointer; }
 .label-color input::-webkit-color-swatch-wrapper { padding: 2px 0; }

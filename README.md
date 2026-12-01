@@ -13,6 +13,11 @@ Each can be enabled/disabled in the settings.
   - Set label background colors, icons, and text visibility with exact or wildcard rules. For example, `food` could show a fork icon with text, but `food/noodles` show just a noodles icon.
   - Configure label prefix separators and let each rule hide the prefix on its labels. Default separators: `:` and `/`.
 
+- [x] Group lists by prefix into folding regions
+  - by title prefix (Default `:` and `/`), asc/desc.
+  - by label prefix, asc/desc
+  - Sorting applies within a single group.
+
 - [x]  Sort lists - Apply 1 or more layers of sorting. Example: `by prefix (asc) then alphabetically (desc)`
   - Alphabetically, asc/desc
   - By Prefix, asc/desc

@@ -5,9 +5,9 @@ The list management toolbar sits below **New List** in the Google Maps left pane
 1. Enable the tools you want in [settings](settings-page.md).
 2. In Google Maps, open **Lists** in the left panel.
 
-Search text and sort rules stay in the current Maps tab when you refresh or reopen **Saved**. Other tabs start with a blank search and no rules.
+Search text, grouping options, and sort rules stay in the current Maps tab when you refresh or reopen **Saved**. Other tabs start with a blank search, no grouping, and no sort rules.
 
-Search, Sort, and list labels affect only **Lists**. You can still create lists, use list menus, and switch to **Labeled** or **Maps**. Turn off all three tools to return to the standard Google Maps Lists view.
+Search, Group, Sort, and list labels affect only **Lists**. You can still create lists, use list menus, and switch to **Labeled** or **Maps**. Turn off all four tools to return to the standard Google Maps Lists view.
 
 ## Search list titles
 
@@ -28,6 +28,20 @@ Show bracketed text as labels aligned to the right of each list title, without c
 1. Turn on **Show list labels** in the [toolbar popup](settings-panel.md) or [Options](settings-page.md).
 2. Edit a list title in Google Maps. Put each label in its own pair of brackets, as in `Beach Stops [food][c:okinawa]`.
 3. Open **Saved > Lists** to see the labels. To change their appearance, see [Style labels](list-styling.md#style-labels).
+
+## Group lists
+
+Grouping organizes lists into collapsible sections. **Group lists** is off by default and works with Search and Sort.
+
+- **By title prefix:** `Trips / Beach Stops` displays as `Beach Stops` under **Trips**.
+- **By label prefix:** `[food/noodles]` displays as `noodles` under **food**. A list appears once per distinct label prefix.
+- Both modes use `:` and `/` by default. Change title or label separators separately in [settings](settings-page.md). Saved titles stay unchanged.
+- Lists without a matching prefix appear in **Ungrouped**, after the named groups in either direction.
+
+1. Turn on **Group lists** in the [toolbar popup](settings-panel.md) or [Options](settings-page.md).
+2. In **Saved > Lists**, open **Group**, choose **Title Prefix** or **Label Prefix**, and choose ascending or descending order.
+3. Groups start collapsed. To change the default, turn on **Expand groups by default** in **List management** settings. Select a group heading to override the default for that group. Your choice is restored after refreshing the same Maps tab.
+4. Choose **None** to return to a flat list.
 
 ## Sort lists
 

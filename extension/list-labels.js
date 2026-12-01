@@ -25,16 +25,18 @@ async function watchListLabelSettings() {
   }
 }
 
-function renderListLabels(source, clone, titleRange, styles) {
+function renderListTitle(source, clone, titleRange, styles, prefixRemovals, groupLabelValues) {
   const text = titleRange.toString();
-  const labels = Array.from(text.matchAll(/\[([^[\]]+)\]/g)).filter(match => match[1].trim());
-  if (!labels.length) return;
+  const labels = styles ? Array.from(text.matchAll(/\[([^[\]]+)\]/g)).filter(match => match[1].trim()) : [];
+  const removals = [...prefixRemovals, ...labels.map(match => [match.index, match.index + match[0].length])]
+    .filter(([start, end]) => start < end).sort(([left], [right]) => left - right);
+  if (!removals.length) return;
 
-  // Rewrite only cloned title text, even when Maps splits a label across elements.
+  // Rewrite only cloned title text, even when Maps splits a prefix or label across elements.
   const nativeText = document.createTreeWalker(source, NodeFilter.SHOW_TEXT);
   const clonedText = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
   let offset = 0;
-  let labelIndex = 0;
+  let removalIndex = 0;
   let firstTitleNode;
   let lastTitleNode;
   let lastNativeTitleNode;
@@ -44,13 +46,12 @@ function renderListLabels(source, clone, titleRange, styles) {
     const end = offset + node.length;
     let visible = '';
     let cursor = 0;
-    while (labelIndex < labels.length && labels[labelIndex].index < end) {
-      const match = labels[labelIndex];
-      visible += node.data.slice(cursor, Math.max(0, match.index - offset));
-      const stop = match.index + match[0].length;
+    while (removalIndex < removals.length && removals[removalIndex][0] < end) {
+      const [start, stop] = removals[removalIndex];
+      visible += node.data.slice(cursor, Math.max(0, start - offset));
       cursor = Math.min(end, stop) - offset;
       if (stop > end) break;
-      labelIndex++;
+      removalIndex++;
     }
     if (cursor) node.data = visible + node.data.slice(cursor);
     offset = end;
@@ -60,7 +61,7 @@ function renderListLabels(source, clone, titleRange, styles) {
       lastNativeTitleNode = original;
     }
   }
-  if (!lastTitleNode) return;
+  if (!labels.length || !lastTitleNode) return;
 
   // Lay out the title and labels together, leaving the subtitle and row actions in place.
   for (let native = lastNativeTitleNode; !native.parentNode.contains(titleRange.endContainer); native = native.parentNode) {
@@ -85,7 +86,7 @@ function renderListLabels(source, clone, titleRange, styles) {
   }
   const labelGroup = document.createElement('span');
   labelGroup.className = 'gmlm-list-labels';
-  labelGroup.append(...labels.map(match => makeListLabel(match[1].trim(), styles)));
+  labelGroup.append(...labels.map(match => makeListLabel(match[1].trim(), styles, groupLabelValues?.get(match.index))));
   line.classList.add('gmlm-list-title-line');
   line.append(title, labelGroup);
   return labelGroup;
