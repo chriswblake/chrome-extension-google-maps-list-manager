@@ -4,8 +4,7 @@
 
 ## List Management
 
-A toolbar is placed in the **Lists** area between the `+ New List` button and the **actual lists** area.
-Each can be enabled/disabled in the settings.
+The **Lists** toolbar puts Search beside **New list**, with Group and Sort side by side below it. Each tool can be enabled or disabled in settings.
 
 - [x] Add an open text "Search" box above the list. Searches titles.
 - [x] Treat text in brackets as labels. Example: `List Name [food][okinawa]`
