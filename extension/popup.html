@@ -16,6 +16,7 @@
       <div class="settings-layout">
         <nav aria-label="Settings sections">
           <button type="button" aria-controls="list-management" aria-pressed="true">List management</button>
+          <button type="button" aria-controls="list-defaults" aria-pressed="false">Defaults</button>
           <button type="button" aria-controls="label-styling" aria-pressed="false">Label styling</button>
         </nav>
         <section class="settings-card" id="list-management" aria-labelledby="list-management-title">
@@ -29,10 +30,6 @@
             <input data-setting="groupLists" type="checkbox" aria-label="Group lists" disabled>
           </label>
           <label class="tool-setting">
-            <span><strong>Expand groups by default</strong><small>Start groups expanded unless you chose a state for them.</small></span>
-            <input data-setting="expandGroupsByDefault" type="checkbox" aria-label="Expand groups by default" disabled>
-          </label>
-          <label class="tool-setting">
             <span><strong>Sort lists</strong><small>Show sort controls in the Lists toolbar.</small></span>
             <input data-setting="sortLists" type="checkbox" aria-label="Sort lists" disabled>
           </label>
@@ -43,6 +40,34 @@
           <label class="prefix-setting" for="title-prefix-separators">Title prefix separators</label>
           <input id="title-prefix-separators" data-prefix-setting="titlePrefixSeparators" type="text" aria-describedby="title-prefix-help" spellcheck="false" disabled>
           <small class="prefix-help" id="title-prefix-help">Separate characters with spaces. Press Enter to save. Blank restores <code>: /</code>.</small>
+        </section>
+        <section class="settings-card" id="list-defaults" aria-labelledby="list-defaults-title" hidden>
+          <h2 id="list-defaults-title">Defaults</h2>
+          <p>Search, Group, and Sort defaults apply the first time you open Lists in a tab. Changes save automatically.</p>
+          <p>To show these tools in Google Maps, turn them on in List management.</p>
+          <fieldset id="gmlm-default-fields" disabled>
+            <label class="prefix-setting" for="gmlm-default-search">Search</label>
+            <input id="gmlm-default-search" type="search" placeholder="No search">
+            <label class="prefix-setting" for="gmlm-default-group">Group</label>
+            <div class="gmlm-default-row">
+              <select id="gmlm-default-group">
+                <option value="none">None</option>
+                <option value="prefix">Title Prefix</option>
+                <option value="label">Label Prefix</option>
+              </select>
+              <select id="gmlm-default-group-direction" aria-label="Group direction" disabled>
+                <option value="asc">Ascending</option>
+                <option value="desc">Descending</option>
+              </select>
+            </div>
+            <label class="tool-setting">
+              <span><strong>Expand groups by default</strong><small>Applies in open tabs unless you've already set a group's state.</small></span>
+              <input data-setting="expandGroupsByDefault" type="checkbox" aria-label="Expand groups by default" disabled>
+            </label>
+            <div class="prefix-setting" id="gmlm-default-sort-title">Sort</div>
+            <ol id="gmlm-default-sort" aria-labelledby="gmlm-default-sort-title"></ol>
+            <button type="button" id="gmlm-add-sort-default">+ Add rule</button>
+          </fieldset>
         </section>
         <section class="settings-card" id="label-styling" aria-labelledby="label-styling-title" hidden>
           <h2 id="label-styling-title">Label style rules</h2>
@@ -61,6 +86,22 @@
       </div>
       <p id="settings-error" role="status" hidden></p>
     </main>
+    <template id="gmlm-default-sort-rule">
+      <li>
+        <div class="gmlm-default-row">
+          <select aria-label="Sort by">
+            <option value="title">Title</option>
+            <option value="prefix">Prefix</option>
+            <option value="label">Label</option>
+          </select>
+          <select aria-label="Sort direction">
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </select>
+          <button type="button" aria-label="Remove sort rule">Remove</button>
+        </div>
+      </li>
+    </template>
     <template id="label-rule">
       <tr>
         <td>
@@ -103,6 +144,7 @@
     <script src="material-symbols.js"></script>
     <script src="standard-emoji.js"></script>
     <script src="label-rules.js"></script>
+    <script src="list-view-defaults.js"></script>
     <script src="settings.js"></script>
   </body>
 </html>

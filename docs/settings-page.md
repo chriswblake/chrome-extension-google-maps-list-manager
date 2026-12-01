@@ -1,6 +1,7 @@
 # Settings Page
 
 The settings page groups tools in a sidebar. The same controls are available in the [toolbar popup](settings-panel.md).
+Use **Defaults** to set the [starting Search, Group, and Sort values](settings-panel.md#set-defaults) for each Maps tab.
 
 1. In Chrome, right-click the extension icon.
 2. Choose **Options**.

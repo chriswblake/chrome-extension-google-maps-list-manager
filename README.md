@@ -6,6 +6,8 @@
 
 The **Lists** toolbar puts Search beside **New list**, with Group and Sort side by side below it. Each tool can be enabled or disabled in settings.
 
+- [x] Add a **Defaults** section for the starting Search, Group, and Sort values in each Maps tab.
+
 - [x] Add an open text "Search" box above the list. Searches titles.
 - [x] Treat text in brackets as labels. Example: `List Name [food][okinawa]`
   - Show labels beside the list name. Keep the saved title unchanged.

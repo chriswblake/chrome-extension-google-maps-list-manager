@@ -1,3 +1,5 @@
+importScripts('list-view-defaults.js');
+
 chrome.runtime.onInstalled.addListener(async () => {
   try {
     const rules = chrome.declarativeContent.onPageChanged;
@@ -32,13 +34,7 @@ chrome.runtime.onInstalled.addListener(async () => {
 });
 
 const listViewFields = {
-  search: value => typeof value === 'string',
-  sort: value => Array.isArray(value) && value.every(rule =>
-    Array.isArray(rule) && rule.length === 2 &&
-    ['title', 'prefix', 'label'].includes(rule[0]) && ['asc', 'desc'].includes(rule[1])
-  ),
-  group: value => Array.isArray(value) && value.length === 2 &&
-    ['none', 'prefix', 'label'].includes(value[0]) && ['asc', 'desc'].includes(value[1]),
+  ...listViewDefaultFields,
   groupOpenStates: value => value !== null && typeof value === 'object' &&
     ['prefix', 'label'].every(mode => Array.isArray(value[mode]) &&
       value[mode].every(entry => Array.isArray(entry) && entry.length === 2 &&
@@ -49,9 +45,13 @@ function listViewKeys(tabId) {
   return Object.keys(listViewFields).map(field => [field, `saved-view:${tabId}:${field}`]);
 }
 
+function listViewSnapshotKey(tabId) {
+  return `saved-view:${tabId}:defaults`;
+}
+
 chrome.tabs.onRemoved.addListener(async tabId => {
   try {
-    await chrome.storage.session.remove(listViewKeys(tabId).map(([, key]) => key));
+    await chrome.storage.session.remove([listViewSnapshotKey(tabId), ...listViewKeys(tabId).map(([, key]) => key)]);
   } catch {
     console.debug('Could not clear the closed tab’s Saved view.');
   }
@@ -62,12 +62,19 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       sender.tab?.id === undefined || sender.frameId !== 0 ||
       !/^https:\/\/www\.google\.com\/maps(?:[/?#]|$)/.test(sender.url ?? '')) return;
 
-  const keys = listViewKeys(sender.tab.id);
+  const tabId = sender.tab.id;
+  const keys = listViewKeys(tabId);
   (async () => {
     try {
       if (message.type === 'get-list-view') {
-        const values = await chrome.storage.session.get(keys.map(([, key]) => key));
-        sendResponse(Object.fromEntries(keys.map(([field, key]) => [field, values[key] ?? null])));
+        const snapshotKey = listViewSnapshotKey(tabId);
+        const values = await chrome.storage.session.get([snapshotKey, ...keys.map(([, key]) => key)]);
+        let defaults = values[snapshotKey];
+        if (!defaults) {
+          defaults = readListViewDefaults(await chrome.storage.local.get(listViewDefaultKeys));
+          await chrome.storage.session.set({ [snapshotKey]: defaults });
+        }
+        sendResponse(Object.fromEntries(keys.map(([field, key]) => [field, values[key] ?? defaults[field] ?? null])));
       } else {
         const entry = keys.find(([field]) => field === message.field);
         if (!entry || !listViewFields[entry[0]](message.value)) return sendResponse(false);
