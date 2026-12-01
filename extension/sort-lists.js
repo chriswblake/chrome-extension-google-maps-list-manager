@@ -69,7 +69,7 @@ function createListSort(toolbar) {
     scheduleCount();
   };
   add.type = 'button';
-  add.textContent = 'Add sort rule';
+  add.textContent = '+ Add rule';
   const appendRule = (sortBy, order) => {
     const rule = document.createElement('li');
     const field = listToolSelect('Sort by', sortFields);
