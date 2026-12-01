@@ -46,27 +46,37 @@
           <p>Search, Group, and Sort defaults apply the first time you open Lists in a tab. Changes save automatically.</p>
           <p>To show these tools in Google Maps, turn them on in List management.</p>
           <fieldset id="gmlm-default-fields" disabled>
-            <label class="prefix-setting" for="gmlm-default-search">Search</label>
-            <input id="gmlm-default-search" type="search" placeholder="No search">
-            <label class="prefix-setting" for="gmlm-default-group">Group</label>
-            <div class="gmlm-default-row">
-              <select id="gmlm-default-group">
-                <option value="none">None</option>
-                <option value="prefix">Title Prefix</option>
-                <option value="label">Label Prefix</option>
-              </select>
-              <select id="gmlm-default-group-direction" aria-label="Group direction" disabled>
-                <option value="asc">Ascending</option>
-                <option value="desc">Descending</option>
-              </select>
+            <div class="gmlm-default-setting">
+              <label class="gmlm-default-heading" for="gmlm-default-search">Search</label>
+              <input id="gmlm-default-search" type="search" placeholder="No search">
             </div>
-            <label class="tool-setting">
-              <span><strong>Expand groups by default</strong><small>Applies in open tabs unless you've already set a group's state.</small></span>
-              <input data-setting="expandGroupsByDefault" type="checkbox" aria-label="Expand groups by default" disabled>
-            </label>
-            <div class="prefix-setting" id="gmlm-default-sort-title">Sort</div>
-            <ol id="gmlm-default-sort" aria-labelledby="gmlm-default-sort-title"></ol>
-            <button type="button" id="gmlm-add-sort-default">+ Add rule</button>
+            <div class="gmlm-default-setting">
+              <label class="gmlm-default-heading" for="gmlm-default-group">Group</label>
+              <div class="gmlm-default-controls">
+                <div class="gmlm-default-row">
+                  <select id="gmlm-default-group">
+                    <option value="none">None</option>
+                    <option value="prefix">Title Prefix</option>
+                    <option value="label">Label Prefix</option>
+                  </select>
+                  <select id="gmlm-default-group-direction" aria-label="Group direction" disabled>
+                    <option value="asc">Ascending</option>
+                    <option value="desc">Descending</option>
+                  </select>
+                </div>
+                <label class="tool-setting">
+                  <span><strong>Expand groups by default</strong><small>Applies in open tabs unless you've already set a group's state.</small></span>
+                  <input data-setting="expandGroupsByDefault" type="checkbox" aria-label="Expand groups by default" disabled>
+                </label>
+              </div>
+            </div>
+            <div class="gmlm-default-setting">
+              <h3 class="gmlm-default-heading" id="gmlm-default-sort-title">Sort</h3>
+              <div class="gmlm-default-controls">
+                <ol id="gmlm-default-sort" aria-labelledby="gmlm-default-sort-title"></ol>
+                <button type="button" id="gmlm-add-sort-default">+ Add rule</button>
+              </div>
+            </div>
           </fieldset>
         </section>
         <section class="settings-card" id="label-styling" aria-labelledby="label-styling-title" hidden>
