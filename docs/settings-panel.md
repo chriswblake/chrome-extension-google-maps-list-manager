@@ -5,5 +5,19 @@
 The toolbar popup provides the same controls as the [settings page](settings-page.md).
 
 1. Click the extension icon in the Chrome toolbar. If it isn't pinned, open Chrome's **Extensions** menu and select the extension.
-2. Choose a section at the top, then turn a tool on or off or change a setting.
+2. Settings opens on **Defaults**. To turn tools on or off, select **List management**.
 3. Click outside the popup to return to Google Maps.
+
+## Set defaults
+
+Select **Defaults** to set the starting values for the Lists toolbar. Changes save automatically.
+
+- **Search:** Enter title text, or leave it blank to start without a search.
+- **Group:** Choose **None**, **Title Prefix**, or **Label Prefix**. Choose ascending or descending order when grouping.
+- **Sort:** Add one or more rules and choose a field and direction for each. Leave the rules empty to keep the original list order.
+
+Search, Group, and Sort defaults are saved across browser restarts and apply the first time you open **Saved > Lists** in a tab. Changing those defaults doesn't affect tabs that have already opened **Lists**. Use **List management** to turn the tools on.
+
+Use **Expand groups by default** to start groups expanded. This also applies in open tabs to groups you haven't manually expanded or collapsed.
+
+![Defaults set to search for Beach, group by title prefix, and sort by prefix then title](images/list-view-defaults.png)

@@ -97,6 +97,7 @@ function scheduleCount() {
   requestAnimationFrame(async () => {
     framePending = false;
     const lists = readLists();
+    if (lists && !listViewReady) void loadListViewState();
     const count = lists?.counts.size ?? null;
     const covered = listViewReady && updateListOverlay(lists);
     if (!lists || (!nativeMenu && (covered || (listViewReady && !hasListOverlayTools())))) {
@@ -126,7 +127,6 @@ observer.observe(document.body, {
   attributeFilter: ['aria-hidden', 'aria-label', 'aria-modal', 'class', 'hidden', 'open', 'role', 'style']
 });
 scheduleCount();
-void loadListViewState();
 void watchListSearchSetting();
 void watchListSortSetting();
 void watchListGroupSetting();

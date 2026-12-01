@@ -1,7 +1,10 @@
 let listViewState = {};
 let listViewReady = false;
+let listViewLoading = false;
 
 async function loadListViewState() {
+  if (listViewLoading) return;
+  listViewLoading = true;
   try {
     const saved = await chrome.runtime.sendMessage({ type: 'get-list-view' });
     if (!saved) throw new Error('Saved view unavailable');

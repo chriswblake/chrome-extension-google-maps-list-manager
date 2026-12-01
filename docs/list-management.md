@@ -5,7 +5,7 @@ The Lists toolbar puts **Search** beside **New list**, with **Group** and **Sort
 1. Enable the tools you want in [settings](settings-page.md).
 2. In Google Maps, open **Lists** in the left panel.
 
-Search text, grouping options, and sort rules stay in the current Maps tab when you refresh or reopen **Saved**. Other tabs start with a blank search, no grouping, and no sort rules.
+The first time you open **Saved > Lists** in a tab, it starts with the [saved defaults](settings-panel.md#set-defaults). If you haven't set any, it starts with a blank search, no grouping, and no sort rules. Toolbar changes stay in that tab when you refresh or reopen **Saved** and do not change the defaults.
 
 Search, Group, Sort, and list labels affect only **Lists**. You can still create lists, use list menus, and switch to **Labeled** or **Maps**. Turn off all four tools to return to the standard Google Maps Lists view.
 
@@ -40,7 +40,7 @@ Grouping organizes lists into collapsible sections. **Group lists** is off by de
 
 1. Turn on **Group lists** in the [toolbar popup](settings-panel.md) or [Options](settings-page.md).
 2. In **Saved > Lists**, open **Group**, choose **Title Prefix** or **Label Prefix**, and choose ascending or descending order.
-3. Groups start collapsed. To change the default, turn on **Expand groups by default** in **List management** settings. Select a group heading to override the default for that group. Your choice is restored after refreshing the same Maps tab.
+3. Groups start collapsed. To change this, open [Defaults](settings-panel.md#set-defaults) and turn on **Expand groups by default**. Select a group heading to override the setting for that group. Your choice is restored after refreshing the same Maps tab.
 4. Choose **None** to return to a flat list.
 
 ## Sort lists

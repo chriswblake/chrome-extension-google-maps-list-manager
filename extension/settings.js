@@ -5,6 +5,13 @@ const labelRuleTemplate = document.querySelector('#label-rule');
 const addLabelRule = document.querySelector('#add-label-rule');
 const prefixInputs = document.querySelectorAll('[data-prefix-setting]');
 const sectionButtons = document.querySelectorAll('nav button');
+const defaultFields = document.querySelector('#gmlm-default-fields');
+const defaultSearch = document.querySelector('#gmlm-default-search');
+const defaultGroup = document.querySelector('#gmlm-default-group');
+const defaultGroupDirection = document.querySelector('#gmlm-default-group-direction');
+const defaultSort = document.querySelector('#gmlm-default-sort');
+const defaultSortTemplate = document.querySelector('#gmlm-default-sort-rule');
+const addDefaultSortRule = document.querySelector('#gmlm-add-sort-default');
 const iconPicker = document.querySelector('#icon-picker');
 const iconLibraries = document.querySelector('#icon-libraries');
 const iconSearch = document.querySelector('#icon-search');
@@ -25,7 +32,8 @@ async function loadSetting() {
   try {
     const settings = await chrome.storage.local.get([
       ...Array.from(toggles, toggle => toggle.dataset.setting),
-      ...Array.from(prefixInputs, input => input.dataset.prefixSetting), 'labelStyleRules'
+      ...Array.from(prefixInputs, input => input.dataset.prefixSetting), 'labelStyleRules',
+      ...listViewDefaultKeys
     ]);
     for (const toggle of toggles) {
       toggle.checked = settings[toggle.dataset.setting] === true;
@@ -40,11 +48,62 @@ async function loadSetting() {
     updateLabelRuleOrder();
     renderLabelPreviews(readLabelRules());
     addLabelRule.disabled = false;
+    const { search, group, sort } = readListViewDefaults(settings);
+    defaultSearch.value = search;
+    [defaultGroup.value, defaultGroupDirection.value] = group;
+    defaultGroupDirection.disabled = defaultGroup.value === 'none';
+    for (const rule of sort) appendDefaultSortRule(rule);
+    defaultFields.disabled = false;
   } catch {
     errorMessage.textContent = 'Could not load settings.';
     errorMessage.hidden = false;
   }
 }
+
+async function saveListDefault(field, value) {
+  try {
+    await chrome.storage.local.set({ [listViewDefaultKey(field)]: value });
+    errorMessage.hidden = true;
+  } catch {
+    errorMessage.textContent = 'Could not save your default.';
+    errorMessage.hidden = false;
+  }
+}
+
+function saveSortDefaults() {
+  return saveListDefault('sort', Array.from(defaultSort.children, row =>
+    Array.from(row.querySelectorAll('select'), select => select.value)
+  ));
+}
+
+function appendDefaultSortRule([field, direction]) {
+  const row = defaultSortTemplate.content.firstElementChild.cloneNode(true);
+  const [sortBy, sortDirection] = row.querySelectorAll('select');
+  sortBy.value = field;
+  sortDirection.value = direction;
+  defaultSort.append(row);
+  return sortBy;
+}
+
+defaultSearch.addEventListener('input', () => void saveListDefault('search', defaultSearch.value));
+for (const select of [defaultGroup, defaultGroupDirection]) {
+  select.addEventListener('change', () => {
+    defaultGroupDirection.disabled = defaultGroup.value === 'none';
+    void saveListDefault('group', [defaultGroup.value, defaultGroupDirection.value]);
+  });
+}
+defaultSort.addEventListener('change', saveSortDefaults);
+defaultSort.addEventListener('click', event => {
+  const row = event.target.closest('button')?.closest('li');
+  if (!row) return;
+  row.remove();
+  addDefaultSortRule.focus();
+  void saveSortDefaults();
+});
+addDefaultSortRule.addEventListener('click', () => {
+  appendDefaultSortRule(['title', 'asc']).focus();
+  void saveSortDefaults();
+});
 
 async function sizeToolbarPopup() {
   try {
