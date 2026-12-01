@@ -15,11 +15,11 @@
       </header>
       <div class="settings-layout">
         <nav aria-label="Settings sections">
-          <button type="button" aria-controls="list-management" aria-pressed="true">List management</button>
-          <button type="button" aria-controls="list-defaults" aria-pressed="false">Defaults</button>
+          <button type="button" aria-controls="list-defaults" aria-pressed="true">Defaults</button>
+          <button type="button" aria-controls="list-management" aria-pressed="false">List management</button>
           <button type="button" aria-controls="label-styling" aria-pressed="false">Label styling</button>
         </nav>
-        <section class="settings-card" id="list-management" aria-labelledby="list-management-title">
+        <section class="settings-card" id="list-management" aria-labelledby="list-management-title" hidden>
           <h2 id="list-management-title">List management</h2>
           <label class="tool-setting">
             <span><strong>Search list titles</strong><small>Show Search in the Lists toolbar.</small></span>
@@ -41,7 +41,7 @@
           <input id="title-prefix-separators" data-prefix-setting="titlePrefixSeparators" type="text" aria-describedby="title-prefix-help" spellcheck="false" disabled>
           <small class="prefix-help" id="title-prefix-help">Separate characters with spaces. Press Enter to save. Blank restores <code>: /</code>.</small>
         </section>
-        <section class="settings-card" id="list-defaults" aria-labelledby="list-defaults-title" hidden>
+        <section class="settings-card" id="list-defaults" aria-labelledby="list-defaults-title">
           <h2 id="list-defaults-title">Defaults</h2>
           <p>Search, Group, and Sort defaults apply the first time you open Lists in a tab. Changes save automatically.</p>
           <p>To show these tools in Google Maps, turn them on in List management.</p>
