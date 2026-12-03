@@ -17,10 +17,10 @@ Both `:` and `/` are enabled by default, so `Trips: Beach Stops` and `Trips / Be
 
 *Planned.* Change the icon shown in the Chrome toolbar. The default is **Pin and List** in **Green**. The icon and previews automatically follow the system's light or dark appearance.
 
-1. In **Options → List management → Config → Extension icon**, choose **Gray**, **Red**, **Orange**, **Yellow**, **Green**, **Blue**, or **Purple**. All five previews update to show that palette.
-2. Select **Pin and List**, **Map Index**, **List Finder**, **Lens Frame**, or **Search Panel**. Your choice and palette are saved automatically and applied to the toolbar.
+1. In **Options → List management → Config → Extension icon**, choose from the single row of color swatches: **Gray**, **Red**, **Orange**, **Yellow**, **Green**, **Blue**, or **Purple**. All five previews update to show that palette.
+2. Select **Pin and List**, **Map Index**, **List Finder**, **Lens Frame**, or **Search Panel**. A radio button below each preview shows which icon is selected without adding a frame around the artwork. Your choices are saved automatically and applied to the toolbar.
 
-![Mockup of the Extension icon settings with Green selected and previews of all five designs](images/settings-extension-icon.png)
+![Mockup showing all seven palettes in one row and five unframed icon previews](images/settings-extension-icon.png)
 
 ## Configure label style rules
 
