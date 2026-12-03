@@ -50,7 +50,7 @@ Grouping organizes lists into collapsible sections. It is off by default and wor
 
 1. In **List management → Features**, turn on **Enable grouping**.
 2. In **Saved > Lists**, open **Group** and select **+**. Choose **Title Prefix**, **Label Prefix**, or **Label Value** and a direction.
-3. Groups start collapsed. To change this, open [Defaults](settings-panel.md#set-defaults) and turn on **Expand groups by default**. Select a group heading to override the setting for that group. Your choice is restored after refreshing the same Maps tab.
+3. Groups start collapsed. To change this, open [Defaults](settings-panel.md#set-defaults) and turn on **Expand all**. Select a group heading to override the setting for that group. Your choice is restored after refreshing the same Maps tab.
 4. Add another rule to nest groups inside the previous level. Use each field only once. If you use both **Label Prefix** and **Label Value**, they come from the same label. Sort rules apply within the innermost groups.
 5. Remove all grouping rules to return to a flat list.
 

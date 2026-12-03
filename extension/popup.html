@@ -59,16 +59,24 @@
           <fieldset id="gmlm-default-fields" disabled>
             <div class="gmlm-default-setting">
               <label class="gmlm-default-heading" for="gmlm-default-search">Search</label>
-              <input id="gmlm-default-search" type="search" placeholder="No search">
+              <div class="gmlm-default-controls">
+                <input id="gmlm-default-search" type="search" placeholder="No search" aria-describedby="gmlm-default-search-help">
+                <ul id="gmlm-default-search-help">
+                  <li>Require all terms, use a space: <code>tokyo food</code></li>
+                  <li>Match any term, use a comma: <code>noodles,pizza</code></li>
+                  <li>Exclude a term, use a minus: <code>-coffee</code></li>
+                  <li>Match exact phrase, use quotes: <code>"not tasty"</code></li>
+                </ul>
+              </div>
             </div>
             <div class="gmlm-default-setting">
               <h3 class="gmlm-default-heading" id="gmlm-default-group-title">Group</h3>
               <div class="gmlm-default-controls">
                 <ol class="gmlm-default-rules" id="gmlm-default-group" aria-labelledby="gmlm-default-group-title"></ol>
-                <button class="gmlm-add-default-rule" id="gmlm-add-group-default" type="button" aria-label="Add group rule">+ Add rule</button>
+                <button class="gmlm-add-default-rule" id="gmlm-add-group-default" type="button" aria-label="Add group rule" title="Add group rule">+</button>
                 <label class="tool-setting">
-                  <span><strong>Expand groups by default</strong><small>Applies in open tabs unless you've already set a group's state.</small></span>
-                  <input data-setting="expandGroupsByDefault" type="checkbox" aria-label="Expand groups by default" disabled>
+                  <span><strong>Start Expanded</strong><small>Expansion state is remembered per tab.</small></span>
+                  <input data-setting="expandGroupsByDefault" type="checkbox" aria-label="Expand all" disabled>
                 </label>
               </div>
             </div>
@@ -76,7 +84,7 @@
               <h3 class="gmlm-default-heading" id="gmlm-default-sort-title">Sort</h3>
               <div class="gmlm-default-controls">
                 <ol class="gmlm-default-rules" id="gmlm-default-sort" aria-labelledby="gmlm-default-sort-title"></ol>
-                <button class="gmlm-add-default-rule" id="gmlm-add-sort-default" type="button" aria-label="Add sort rule">+ Add rule</button>
+                <button class="gmlm-add-default-rule" id="gmlm-add-sort-default" type="button" aria-label="Add sort rule" title="Add sort rule">+</button>
               </div>
             </div>
           </fieldset>
@@ -100,10 +108,12 @@
         <div class="gmlm-default-row">
           <select></select>
           <select>
-            <option value="asc">Ascending</option>
-            <option value="desc">Descending</option>
+            <option value="asc">Asc</option>
+            <option value="desc">Desc</option>
           </select>
-          <button type="button">Remove</button>
+          <button class="gmlm-remove-default-rule" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zm2-10h8v10H8zm7-5-1-1h-4L9 4H4v2h16V4z"/></svg>
+          </button>
         </div>
       </li>
     </template>
@@ -150,6 +160,7 @@
     <script src="standard-emoji.js"></script>
     <script src="label-rules.js"></script>
     <script src="list-view-defaults.js"></script>
+    <script src="list-tool-select.js"></script>
     <script src="settings.js"></script>
   </body>
 </html>

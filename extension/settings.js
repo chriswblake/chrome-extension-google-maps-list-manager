@@ -73,22 +73,33 @@ function loadDefaultRules(type, fields, rules) {
     const [by, order] = row.querySelectorAll('select');
     by.setAttribute('aria-label', `${name} by`);
     order.setAttribute('aria-label', `${name} direction`);
-    row.querySelector('button').setAttribute('aria-label', `Remove ${type} rule`);
+    const remove = row.querySelector('.gmlm-remove-default-rule');
+    remove.title = `Remove ${type} rule`;
+    remove.setAttribute('aria-label', remove.title);
     for (const [value, text] of Object.entries(fields)) by.add(new Option(text, value));
     by.value = field;
     order.value = direction;
+    row.firstElementChild.prepend(decorateListToolSelect(by), decorateListToolSelect(order));
     list.append(row);
     return by;
   };
   for (const rule of rules) append(rule);
-  let nextField = updateRuleFieldOptions(list, add, fields);
+  const updateRules = () => {
+    const nextField = updateRuleFieldOptions(list, add, fields);
+    add.hidden = add.disabled;
+    const lastRow = list.lastElementChild?.firstElementChild;
+    if (lastRow && add.parentElement !== lastRow) lastRow.append(add);
+    if (!lastRow && list.nextElementSibling !== add) list.after(add);
+    return nextField;
+  };
+  let nextField = updateRules();
   const save = () => {
-    nextField = updateRuleFieldOptions(list, add, fields);
+    nextField = updateRules();
     void saveListDefault(type, readListRules(list));
   };
   list.addEventListener('change', save);
   list.addEventListener('click', event => {
-    const row = event.target.closest('button')?.closest('li');
+    const row = event.target.closest('.gmlm-remove-default-rule')?.closest('li');
     if (!row) return;
     row.remove();
     save();

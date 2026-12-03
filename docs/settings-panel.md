@@ -18,6 +18,10 @@ Select **Defaults** to set the starting values for the Lists toolbar. Changes sa
 
 Search, Group, and Sort defaults are saved across browser restarts and apply the first time you open **Saved > Lists** in a tab. Changing those defaults doesn't affect tabs that have already opened **Lists**. Use **List management → Features** to turn the tools on.
 
-Use **Expand groups by default** to start groups expanded. This also applies in open tabs to groups you haven't manually expanded or collapsed.
+The **Search** field shows these rules: spaces require all terms (`food okinawa`), commas match any term (`food,okinawa`), quotes match a phrase (`"food okinawa"`), and a leading minus excludes a term (`-coffee`).
+
+**Group** and **Sort** show unnumbered rules with icons for the selected field and direction. Select **+** to add the first rule or add another beside the last rule. When all fields are in use, **+** is hidden and the rows stay aligned. Select a rule's trash icon to remove it, or use **Asc** and **Desc** to set its direction.
+
+Use **Expand all** to start groups expanded. This also applies in open tabs to groups you haven't manually expanded or collapsed.
 
 ![Defaults set to search for Beach, group by title prefix then label prefix, and sort by title](images/list-view-defaults.png)
