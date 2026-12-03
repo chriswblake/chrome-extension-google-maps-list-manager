@@ -32,6 +32,42 @@ function readExtensionIcon(settings) {
   };
 }
 
-function extensionIconPath(design, palette, theme, size) {
-  return `icons/${design}/${palette}-${theme}-${size}.png`;
+function extensionIconSourcePath(design) {
+  return `icons/${design}.svg`;
+}
+
+async function loadExtensionIconSource(design) {
+  const response = await fetch(extensionIconSourcePath(design));
+  if (!response.ok) throw new Error(`Could not load icon design: ${design}`);
+  return response.text();
+}
+
+function extensionIconDataUrl(source, palette, theme) {
+  const [tile, ink, accent, fold] = extensionIconPalettes[palette][theme];
+  const colors = { tile, ink, accent, fold };
+  const svg = source.replace(/var\(--icon-(tile|ink|accent|fold), #[0-9A-Fa-f]{6}\)/g, (_, role) => colors[role]);
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+async function loadExtensionIconImage(design, palette, theme) {
+  const image = new Image();
+  image.src = extensionIconDataUrl(await loadExtensionIconSource(design), palette, theme);
+  await image.decode();
+  return image;
+}
+
+function drawExtensionIcon(image, size) {
+  const canvas = new OffscreenCanvas(size, size);
+  const context = canvas.getContext('2d');
+  context.drawImage(image, 0, 0, size, size);
+  return context;
+}
+
+async function generateDefaultExtensionIconPngs() {
+  const image = await loadExtensionIconImage(defaultExtensionIconDesign, defaultExtensionIconPalette, 'light');
+  const entries = await Promise.all([16, 32, 48, 128].map(async size => {
+    const { canvas } = drawExtensionIcon(image, size);
+    return [size, await canvas.convertToBlob({ type: 'image/png' })];
+  }));
+  return Object.fromEntries(entries);
 }

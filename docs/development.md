@@ -18,4 +18,33 @@
 
 After an edit, click **Reload** on the extension card, then refresh the Maps tab. No compilation or bundling is needed.
 
-To regenerate the packaged toolbar icons, run `node tools/generate-extension-icons.cjs` with `playwright-core` available. Run `node --test tests/extension-icons.browser.cjs` to check icon settings in the unpacked extension. Both commands honor `CHROMIUM` if you need to specify a local Chromium executable.
+Run `node --test tests/extension-icons.browser.cjs` with `playwright-core` available to check icon settings in the unpacked extension. Set `CHROMIUM` to use a specific Chromium executable.
+
+## Export an icon as PNG
+
+Chrome loads the default icons from the manifest. Each design has its own SVG in `extension/icons/`. The toolbar and settings previews apply colors from the shared palette table on demand.
+
+1. Right-click the extension's toolbar icon and choose **Options**. Open DevTools on the Options tab and select **Console**.
+2. Run the snippet below to download a 128 × 128 PNG of the default icon (Pin and List, Green, light). The helper returns PNG blobs at 16, 32, 48, and 128 px; change the size to download a different one.
+
+   ```js
+   {
+     const size = 128;
+     const png = (await generateDefaultExtensionIconPngs())[size];
+     const url = URL.createObjectURL(png);
+     const link = document.createElement('a');
+     link.href = url;
+     link.download = `pin-and-list-green-light-${size}.png`;
+     link.click();
+     setTimeout(() => URL.revokeObjectURL(url), 1000);
+   }
+   ```
+
+3. To export another design or palette, replace the `const png` line with the two lines below and update `link.download` to match. Use an SVG basename from `extension/icons/`, a palette such as `purple`, and `light` or `dark`.
+
+   ```js
+   const image = await loadExtensionIconImage('lens-frame', 'purple', 'dark');
+   const png = await drawExtensionIcon(image, size).canvas.convertToBlob({ type: 'image/png' });
+   ```
+
+Downloading a PNG does not change your settings or replace any packaged icons.

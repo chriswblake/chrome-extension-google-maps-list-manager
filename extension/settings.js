@@ -27,13 +27,14 @@ let draggedRule;
 let dropRule;
 let labelPrefixSeparators = defaultPrefixSeparators;
 let extensionIconSettings;
+let extensionIconSources;
 
 async function loadSetting() {
   try {
     const settings = await chrome.storage.local.get([
       ...Array.from(toggles, toggle => toggle.dataset.setting),
       ...Array.from(prefixSettings, group => group.dataset.prefixSetting), 'labelStyleRules',
-      ...listViewDefaultKeys, extensionIconDesignKey, extensionIconPaletteKey
+      ...listViewDefaultKeys
     ]);
     for (const toggle of toggles) {
       toggle.checked = settings[toggle.dataset.setting] === true;
@@ -52,14 +53,17 @@ async function loadSetting() {
     loadDefaultRules('group', groupFields, group);
     loadDefaultRules('sort', sortFields, sort);
     defaultFields.disabled = false;
-    loadExtensionIconChoices(settings);
+    await loadExtensionIconChoices();
   } catch {
     errorMessage.textContent = 'Could not load settings.';
     errorMessage.hidden = false;
   }
 }
 
-function loadExtensionIconChoices(settings) {
+async function loadExtensionIconChoices() {
+  extensionIconSources = Object.fromEntries(await Promise.all(
+    Object.keys(extensionIconDesigns).map(async design => [design, await loadExtensionIconSource(design)])
+  ));
   function addChoice(fieldset, key, value, text, preview) {
     const label = document.createElement('label');
     const input = document.createElement('input');
@@ -92,6 +96,7 @@ function loadExtensionIconChoices(settings) {
     picture.append(dark, preview);
     addChoice(extensionIconDesignChoices, extensionIconDesignKey, design, name, picture);
   }
+  const settings = await chrome.storage.local.get([extensionIconDesignKey, extensionIconPaletteKey]);
   renderExtensionIconChoices(readExtensionIcon(settings));
   extensionIconPaletteChoices.disabled = extensionIconDesignChoices.disabled = false;
 }
@@ -104,8 +109,9 @@ function renderExtensionIconChoices(settings) {
   for (const picture of extensionIconDesignChoices.querySelectorAll('picture')) {
     const input = picture.previousElementSibling;
     input.checked = input.value === settings.design;
-    picture.firstElementChild.srcset = extensionIconPath(input.value, settings.palette, 'dark', 32);
-    picture.lastElementChild.src = extensionIconPath(input.value, settings.palette, 'light', 32);
+    const source = extensionIconSources[input.value];
+    picture.firstElementChild.srcset = extensionIconDataUrl(source, settings.palette, 'dark');
+    picture.lastElementChild.src = extensionIconDataUrl(source, settings.palette, 'light');
   }
 }
 

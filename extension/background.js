@@ -4,27 +4,30 @@ const extensionIconThemePage = 'extension-icon-theme.html';
 let pendingExtensionIconUpdate = Promise.resolve();
 
 function updateExtensionIcon() {
-  pendingExtensionIconUpdate = pendingExtensionIconUpdate.then(async () => {
+  const previousUpdate = pendingExtensionIconUpdate;
+  pendingExtensionIconUpdate = (async () => {
+    await previousUpdate.catch(() => {});
     const url = chrome.runtime.getURL(extensionIconThemePage);
     const contexts = await clients.matchAll({ includeUncontrolled: true });
     if (!contexts.some(context => context.url === url)) {
       await chrome.offscreen.createDocument({
         url: extensionIconThemePage,
         reasons: ['MATCH_MEDIA'],
-        justification: 'Keep the toolbar icon in sync with the system appearance.'
+        justification: 'Render the selected toolbar icon for the system appearance.'
       });
     }
 
-    const dark = await chrome.runtime.sendMessage({ type: 'read-extension-icon-theme' });
-    const theme = dark === true ? 'dark' : 'light';
-    const { design, palette } = readExtensionIcon(await chrome.storage.local.get([
+    const settings = await chrome.storage.local.get([
       extensionIconDesignKey, extensionIconPaletteKey
-    ]));
-    await chrome.action.setIcon({ path: {
-      16: extensionIconPath(design, palette, theme, 16),
-      32: extensionIconPath(design, palette, theme, 32)
+    ]);
+    const pixels = await chrome.runtime.sendMessage({ type: 'render-extension-icon', settings });
+    if (!pixels) throw new Error('No icon pixels returned.');
+    await chrome.action.setIcon({ imageData: {
+      16: new ImageData(new Uint8ClampedArray(pixels[0]), 16, 16),
+      32: new ImageData(new Uint8ClampedArray(pixels[1]), 32, 32)
     } });
-  }).catch(error => console.warn('Could not update the extension icon.', error));
+  })();
+  void pendingExtensionIconUpdate.catch(error => console.warn('Could not update the extension icon.', error));
 }
 
 chrome.runtime.onInstalled.addListener(updateExtensionIcon);

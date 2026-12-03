@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="var(--icon-tile, #205C3B)"/>
+  <path fill="var(--icon-ink, #F2FFF7)" fill-rule="evenodd" d="M48 30a23 23 0 0 1 23 23c0 16-23 42-23 42S25 69 25 53a23 23 0 0 1 23-23Zm0 14a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"/>
+  <path d="M83 47h18M83 64h18M78 81h23" fill="none" stroke="var(--icon-accent, #BEEAD0)" stroke-width="8" stroke-linecap="round"/>
+</svg>

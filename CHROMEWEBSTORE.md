@@ -23,7 +23,7 @@
 |---|---|
 | `declarativeContent` | Enables the toolbar controls only when the current tab is on Google Maps. |
 | `storage` | Saves settings, including the toolbar icon and its color, and remembers each tab's list controls. |
-| `offscreen` | Detects light and dark appearance changes so the toolbar icon can switch even when Options is closed. |
+| `offscreen` | Detects light and dark appearance changes and renders the selected toolbar icon even when Options is closed. |
 | `https://www.google.com/maps` and its Maps paths (content scripts) | Lets the extension show search, sorting, grouping, and labels on Google Maps saved lists. |
 
 ## Privacy and data use

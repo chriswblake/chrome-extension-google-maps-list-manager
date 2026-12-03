@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="var(--icon-tile, #205C3B)"/>
+  <g stroke="var(--icon-accent, #BEEAD0)" stroke-linecap="round">
+    <path d="m83 83 21 21" stroke-width="14"/>
+    <circle cx="56" cy="56" r="36" fill="var(--icon-ink, #F2FFF7)" stroke-width="8"/>
+  </g>
+  <path fill="var(--icon-tile, #205C3B)" fill-rule="evenodd" d="M43 39a13 13 0 0 1 13 13c0 9-13 22-13 22S30 61 30 52a13 13 0 0 1 13-13Zm0 8a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/>
+  <path d="M65 49h13M65 64h13" stroke="var(--icon-tile, #205C3B)" stroke-width="7" stroke-linecap="round"/>
+</svg>
