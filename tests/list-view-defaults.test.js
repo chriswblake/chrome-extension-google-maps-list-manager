@@ -10,7 +10,7 @@ test('preserves the saved search, grouping direction, and sort priority', () => 
   // Description: Read the values saved by the settings panel as the initial view.
   // Arrange
   const search = 'Beach';
-  const group = ['label', 'desc'];
+  const group = ['labelValue', 'desc'];
   const sort = [['label', 'asc'], ['title', 'desc']];
   const settings = { 'list-view-default:search': search, 'list-view-default:group': group, 'list-view-default:sort': sort };
 

@@ -37,10 +37,10 @@ function updateListGroup(lists, toolbar) {
     groupBox.className = 'gmlm-list-group-controls gmlm-list-tool';
     const summary = document.createElement('summary');
     summary.textContent = 'Group';
-    const field = listToolSelect('Group by', { none: 'None', prefix: 'Title Prefix', label: 'Label Prefix' });
+    const field = listToolSelect('Group by', groupFields);
     const direction = listToolSelect('Group direction', { asc: 'Asc', desc: 'Desc' });
     const [savedField, savedDirection] = listViewState.group ?? [];
-    if (['prefix', 'label'].includes(savedField)) field.value = savedField;
+    if (Object.hasOwn(groupFields, savedField)) field.value = savedField;
     if (savedDirection === 'desc') direction.value = savedDirection;
     direction.disabled = field.value === 'none';
     groupBox.addEventListener('change', event => {
@@ -120,6 +120,15 @@ function labelPrefixGroups(title, separators) {
   return groups;
 }
 
+function labelValueGroups(title, separators) {
+  const groups = new Map();
+  for (const [, label] of title.matchAll(/\[([^[\]]+)\]/g)) {
+    const value = withoutLabelPrefix(label.trim(), separators);
+    if (value) groups.set(value, null);
+  }
+  return groups;
+}
+
 function groupListRows(rows, direction, sortRules, labelSeparators) {
   const groups = new Map();
   for (const row of rows) {
@@ -152,7 +161,7 @@ function renderListGroups(groups, mode) {
       heading.addEventListener('click', event => {
         event.preventDefault();
         section.open = !section.open;
-        const states = listViewState.groupOpenStates ?? { prefix: [], label: [] };
+        const states = listViewState.groupOpenStates ?? {};
         const updated = new Map(states[mode]);
         updated.set(name, section.open);
         void saveListViewState('groupOpenStates', { ...states, [mode]: [...updated] });

@@ -1,4 +1,5 @@
 const sortFields = { title: 'Title', recency: 'Recency', labelPrefix: 'Label Prefix', label: 'Label Value' };
+const groupFields = { none: 'None', prefix: 'Title Prefix', label: 'Label Prefix', labelValue: 'Label Value' };
 const listViewDefaultValues = { search: '', group: ['none', 'asc'], sort: [] };
 const listViewDefaultKey = field => `list-view-default:${field}`;
 const listViewDefaultKeys = Object.keys(listViewDefaultValues).map(listViewDefaultKey);
@@ -32,7 +33,7 @@ function updateSortFieldOptions(list, addButton) {
 const listViewDefaultFields = {
   search: value => typeof value === 'string',
   group: value => Array.isArray(value) && value.length === 2 &&
-    ['none', 'prefix', 'label'].includes(value[0]) && isSortDirection(value[1]),
+    typeof value[0] === 'string' && Object.hasOwn(groupFields, value[0]) && isSortDirection(value[1]),
   sort: value => Array.isArray(value) && value.every(isSortRule)
 };
 

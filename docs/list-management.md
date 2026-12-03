@@ -35,11 +35,12 @@ Grouping organizes lists into collapsible sections. **Group lists** is off by de
 
 - **By title prefix:** `Trips / Beach Stops` displays as `Beach Stops` under **Trips**.
 - **By label prefix:** `[food/noodles]` displays as `noodles` under **food**. A list appears once per distinct label prefix.
-- Both modes use `:` and `/` by default. Change title or label separators separately in [settings](settings-page.md). Saved titles stay unchanged.
-- Lists without a matching prefix appear in **Ungrouped**, after the named groups in either direction.
+- **By label value:** `[food/noodles]` and `[noodles]` both group under **noodles**. A list appears once per distinct label value. Grouping by value does not change the displayed labels.
+- All modes use `:` and `/` by default. Change title or label separators separately in [settings](settings-page.md). Saved titles stay unchanged.
+- Lists without a matching prefix or value appear in **Ungrouped**, after the named groups in either direction.
 
 1. Turn on **Group lists** in the [toolbar popup](settings-panel.md) or [Options](settings-page.md).
-2. In **Saved > Lists**, open **Group**, choose **Title Prefix** or **Label Prefix**, and choose ascending or descending order.
+2. In **Saved > Lists**, open **Group**, choose **Title Prefix**, **Label Prefix**, or **Label Value**, and choose ascending or descending order.
 3. Groups start collapsed. To change this, open [Defaults](settings-panel.md#set-defaults) and turn on **Expand groups by default**. Select a group heading to override the setting for that group. Your choice is restored after refreshing the same Maps tab.
 4. Choose **None** to return to a flat list.
 

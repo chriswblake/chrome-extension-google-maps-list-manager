@@ -51,6 +51,7 @@ async function loadSetting() {
     addLabelRule.disabled = false;
     const { search, group, sort } = readListViewDefaults(settings);
     defaultSearch.value = search;
+    for (const [value, text] of Object.entries(groupFields)) defaultGroup.add(new Option(text, value));
     [defaultGroup.value, defaultGroupDirection.value] = group;
     defaultGroupDirection.disabled = defaultGroup.value === 'none';
     for (const rule of sort) appendDefaultSortRule(rule);

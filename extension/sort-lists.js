@@ -51,8 +51,9 @@ function listToolIcon(shape) {
 function decorateListToolSelect(select) {
   const control = document.createElement('span');
   control.className = 'gmlm-list-select';
-  const icon = listToolIcon(listToolIcons[select.value]);
-  select.addEventListener('change', () => icon.firstElementChild.setAttribute('d', listToolIcons[select.value]));
+  const iconShape = () => listToolIcons[select.value === 'labelValue' ? 'label' : select.value];
+  const icon = listToolIcon(iconShape());
+  select.addEventListener('change', () => icon.firstElementChild.setAttribute('d', iconShape()));
   const arrow = document.createElement('span');
   arrow.className = 'gmlm-list-select-arrow';
   arrow.setAttribute('aria-hidden', 'true');
