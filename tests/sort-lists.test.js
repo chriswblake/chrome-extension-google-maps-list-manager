@@ -61,3 +61,20 @@ test('label value ignores the optional prefix and uses the first label', () => {
   // Assert
   deepStrictEqual(Array.from(sorted), [apple, berries, cherry, none]);
 });
+
+test('label prefix sorts by the first label and leaves unprefixed labels last', () => {
+  // Description: A later prefixed label does not supply a prefix for the first label.
+  // Arrange
+  const food = { title: 'Zoo [food > Apple]' };
+  const day = { title: 'Arena [day > Cherry]' };
+  const none = { title: 'Park [Berries][abc > Fruit]' };
+  const rows = [food, none, day];
+  const rules = [['labelPrefix', 'asc']];
+  const separators = parsePrefixSeparators('>');
+
+  // Act
+  const sorted = sortListRows(rows, rules, separators);
+
+  // Assert
+  deepStrictEqual(Array.from(sorted), [day, food, none]);
+});
