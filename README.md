@@ -28,7 +28,7 @@ The **Lists** toolbar puts Search beside **New list**, with Group and Sort side 
 
 ## Extension appearance
 
-- [ ] Customize the Chrome toolbar icon in [Options → List management → Config → Extension icon](docs/settings-page.md#extension-icon).
+- [x] Customize the Chrome toolbar icon in [Options → List management → Config → Extension icon](docs/settings-page.md#extension-icon).
 
 ## Docs
 

@@ -17,3 +17,5 @@
 4. For the badge, sign in to Google Maps with its interface in English and open **Saved > Lists**.
 
 After an edit, click **Reload** on the extension card, then refresh the Maps tab. No compilation or bundling is needed.
+
+To regenerate the packaged toolbar icons, run `node tools/generate-extension-icons.cjs` with `playwright-core` available. Run `node --test tests/extension-icons.browser.cjs` to check icon settings in the unpacked extension. Both commands honor `CHROMIUM` if you need to specify a local Chromium executable.
