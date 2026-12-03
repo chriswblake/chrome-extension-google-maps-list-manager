@@ -143,7 +143,7 @@ function createListSort(toolbar) {
 }
 
 function listSortKeys(title, labelSeparators) {
-  const label = title.match(/\[([^[\]]+)\]/)?.[1].trim() ?? '';
+  const label = readListLabels(title).next().value?.text.trim() ?? '';
   const [offset, length] = findPrefixSeparator(label, labelSeparators) ?? [0, 0];
   const value = offset > 0 ? label.slice(offset + length).trim() : '';
   return {

@@ -47,7 +47,7 @@ test('recency breaks title ties without overriding the preceding rule', () => {
 test('label value ignores the optional prefix and uses the first label', () => {
   // Description: Configured separators split a label even when list label styling is off.
   // Arrange
-  const apple = { title: 'Zoo [z > Apple][Aardvark]' };
+  const apple = { title: 'Zoo () (z > Apple)[Aardvark]' };
   const berries = { title: 'Park [Berries]' };
   const cherry = { title: 'Arena [a > Cherry]' };
   const none = { title: 'No label' };
@@ -66,7 +66,7 @@ test('label prefix sorts by the first label and leaves unprefixed labels last', 
   // Description: A later prefixed label does not supply a prefix for the first label.
   // Arrange
   const food = { title: 'Zoo [food > Apple]' };
-  const day = { title: 'Arena [day > Cherry]' };
+  const day = { title: 'Arena (day > Cherry)' };
   const none = { title: 'Park [Berries][abc > Fruit]' };
   const rows = [food, none, day];
   const rules = [['labelPrefix', 'asc']];

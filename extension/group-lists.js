@@ -60,20 +60,24 @@ function readListGrouping() {
 }
 
 function titlePrefixGroup(title, separators) {
-  const openings = [];
-  const brackets = [];
-  for (const { 0: character, index } of title.matchAll(/[[\]]/g)) {
-    if (character === '[') {
-      openings.push(index);
-    } else if (openings.length) {
-      const start = openings.pop();
-      while (brackets.at(-1)?.[0] > start) brackets.pop();
-      brackets.push([start, index + 1]);
+  const openings = { ']': [], ')': [] };
+  const pairs = [];
+  for (const { 0: character, index } of title.matchAll(/[[\]()]/g)) {
+    if (character === '[' || character === '(') {
+      openings[character === '[' ? ']' : ')'].push(index);
+    } else if (openings[character].length) {
+      pairs.push([openings[character].pop(), index + 1]);
     }
+  }
+  const labelRanges = [];
+  for (const [start, end] of pairs.sort(([left], [right]) => left - right)) {
+    const previous = labelRanges.at(-1);
+    if (previous && start < previous[1]) previous[1] = Math.max(previous[1], end);
+    else labelRanges.push([start, end]);
   }
   let index = 0;
   let separator;
-  for (const [start, end] of [...brackets, [title.length, title.length]]) {
+  for (const [start, end] of [...labelRanges, [title.length, title.length]]) {
     separator = findPrefixSeparator(title.slice(index, start), separators);
     if (separator) break;
     index = end;
@@ -81,11 +85,11 @@ function titlePrefixGroup(title, separators) {
   if (!separator) return { prefix: '', removals: [] };
   index += separator[0];
 
-  // Keep balanced bracketed text even when it precedes the title's prefix separator.
+  // Keep delimited labels even when they precede the title's prefix separator.
   const removals = [];
   let prefix = '';
   let start = 0;
-  for (const [open, close] of brackets) {
+  for (const [open, close] of labelRanges) {
     if (open > index) break;
     prefix += title.slice(start, open);
     removals.push([start, open]);
@@ -103,7 +107,7 @@ function titlePrefixGroup(title, separators) {
 
 function labelPrefixGroups(title, separators) {
   const groups = new Map();
-  for (const { 0: wrapped, 1: label, index } of title.matchAll(/\[([^[\]]+)\]/g)) {
+  for (const { wrapped, text: label, index } of readListLabels(title)) {
     const separator = findPrefixSeparator(label, separators);
     if (!separator) continue;
     const [offset, length] = separator;
@@ -122,7 +126,7 @@ function labelPrefixGroups(title, separators) {
 
 function labelValueGroups(title, separators) {
   const groups = new Map();
-  for (const [, label] of title.matchAll(/\[([^[\]]+)\]/g)) {
+  for (const { text: label } of readListLabels(title)) {
     const value = withoutLabelPrefix(label.trim(), separators);
     if (value) groups.set(value, null);
   }

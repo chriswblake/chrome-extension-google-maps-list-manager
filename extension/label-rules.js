@@ -6,6 +6,13 @@ const legacyLabelIcons = {
 const defaultLabelColor = '#dceef3';
 const defaultPrefixSeparators = ': /';
 
+function* readListLabels(title) {
+  for (const { 0: wrapped, 1: bracketed, 2: parenthesized, index } of title.matchAll(/\[([^[\]]+)\]|\(([^()]+)\)/g)) {
+    const text = bracketed ?? parenthesized;
+    if (text.trim()) yield { wrapped, text, index };
+  }
+}
+
 function parsePrefixSeparators(value) {
   const separators = (typeof value === 'string' && value.trim() || defaultPrefixSeparators).split(/\s+/);
   return separators.every(separator => /^[^\s[\]]$/u.test(separator)) ? [...new Set(separators)] : null;

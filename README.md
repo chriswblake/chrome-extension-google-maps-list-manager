@@ -9,7 +9,7 @@ The **Lists** toolbar puts Search beside **New list**, with Group and Sort side 
 - [x] Add a **Defaults** section for the starting Search, Group, and Sort values in each Maps tab.
 
 - [x] Add an open text "Search" box above the list. Searches titles.
-- [x] Treat text in brackets as labels. Example: `List Name [food][okinawa]`
+- [x] Treat text in brackets or parentheses as labels. Example: `List Name [food](okinawa)`
   - Show labels beside the list name. Keep the saved title unchanged.
   - Set label background colors, icons, and text visibility with exact or wildcard rules. For example, `food` could show a fork icon with text, but `food/noodles` show just a noodles icon.
   - Configure label prefix separators and let each rule hide the prefix on its labels. Default separators: `:` and `/`.

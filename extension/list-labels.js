@@ -27,8 +27,8 @@ async function watchListLabelSettings() {
 
 function renderListTitle(source, clone, titleRange, styles, prefixRemovals, groupLabelValues) {
   const text = titleRange.toString();
-  const labels = styles ? Array.from(text.matchAll(/\[([^[\]]+)\]/g)).filter(match => match[1].trim()) : [];
-  const removals = [...prefixRemovals, ...labels.map(match => [match.index, match.index + match[0].length])]
+  const labels = styles ? Array.from(readListLabels(text)) : [];
+  const removals = [...prefixRemovals, ...labels.map(({ index, wrapped }) => [index, index + wrapped.length])]
     .filter(([start, end]) => start < end).sort(([left], [right]) => left - right);
   if (!removals.length) return;
 
@@ -86,7 +86,7 @@ function renderListTitle(source, clone, titleRange, styles, prefixRemovals, grou
   }
   const labelGroup = document.createElement('span');
   labelGroup.className = 'gmlm-list-labels';
-  labelGroup.append(...labels.map(match => makeListLabel(match[1].trim(), styles, groupLabelValues?.get(match.index))));
+  labelGroup.append(...labels.map(({ text, index }) => makeListLabel(text.trim(), styles, groupLabelValues?.get(index))));
   line.classList.add('gmlm-list-title-line');
   line.append(title, labelGroup);
   return labelGroup;

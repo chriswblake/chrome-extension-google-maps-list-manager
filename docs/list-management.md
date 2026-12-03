@@ -20,13 +20,13 @@ Search, Group, Sort, and list labels affect only **Lists**. You can still create
 
 ## Add labels
 
-Show bracketed text as labels aligned to the right of each list title, without changing the saved title.
+Show text in square brackets or parentheses as labels aligned to the right of each list title, without changing the saved title. Both formats work with label styling, grouping, and sorting.
 
 - A title can have several labels, such as `food`, `food/noodles`, or `c:okinawa`.
-- Empty brackets and brackets without a closing partner stay in the displayed title.
+- Empty or unmatched brackets and parentheses stay in the displayed title.
 
 1. Turn on **Show list labels** in the [toolbar popup](settings-panel.md) or [Options](settings-page.md).
-2. Edit a list title in Google Maps. Put each label in its own pair of brackets, as in `Beach Stops [food][c:okinawa]`.
+2. Edit a list title in Google Maps. Put each label in its own pair of brackets or parentheses, as in `Beach Stops [food](c:okinawa)`.
 3. Open **Saved > Lists** to see the labels. To change their appearance, see [Style labels](list-styling.md#style-labels).
 
 ## Group lists
@@ -49,7 +49,7 @@ Grouping organizes lists into collapsible sections. **Group lists** is off by de
 Sort by title, recency, label value, or label prefix without changing your saved lists. Sorting works with Search and is off by default.
 
 - **Recency** uses the order Google Maps provides, not a separate timestamp. **Desc** keeps that order; **Asc** reverses it. Within a group it uses that group's original list order.
-- **Label Value** uses the first bracketed label, ignoring its optional prefix. **Label Prefix** uses the prefix of that same label. Both follow the configured label separators. Lists missing the selected label value or prefix sort last.
+- **Label Value** uses the first label, ignoring its optional prefix. **Label Prefix** uses the prefix of that same label. Both follow the configured label separators. Lists missing the selected label value or prefix sort last.
 - Rules run from top to bottom. If grouping is on, rules apply within each group.
 - Each sort field can be used once, even with a different direction. To reuse a field, change or remove its existing rule.
 

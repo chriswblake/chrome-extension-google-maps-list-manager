@@ -17,7 +17,7 @@ function displayWithoutRanges(title, ranges) {
 test('label value grouping combines prefixed and plain labels with the same value', () => {
   // Description: Use configured separators and create one membership per distinct value.
   // Arrange
-  const title = 'Lunch [food > noodles][noodles][city > Kyoto][   ]';
+  const title = 'Lunch (food > noodles)[noodles](city > Kyoto)(   )';
   const separators = parsePrefixSeparators('>');
   const expected = ['noodles', 'Kyoto'];
 
@@ -34,6 +34,21 @@ test('prefix grouping leaves bracketed text and skips its separators', () => {
   const title = 'Trips [city:Tokyo] / Beach Stops [food]';
   const separators = parsePrefixSeparators();
   const expected = ['Trips', '[city:Tokyo] Beach Stops [food]'];
+
+  // Act
+  const { prefix, removals } = titlePrefixGroup(title, separators);
+  const displayed = displayWithoutRanges(title, removals);
+
+  // Assert
+  deepStrictEqual([prefix, displayed], expected);
+});
+
+test('title prefix grouping skips separators inside parenthesized labels', () => {
+  // Description: A parenthesized label can precede the real title separator.
+  // Arrange
+  const title = 'Trips (city:Tokyo) / Beach Stops';
+  const separators = parsePrefixSeparators();
+  const expected = ['Trips', '(city:Tokyo) Beach Stops'];
 
   // Act
   const { prefix, removals } = titlePrefixGroup(title, separators);
