@@ -13,9 +13,11 @@ function* readListLabels(title) {
   }
 }
 
+const isPrefixSeparator = value => /^[^\s[\]]{1,3}$/.test(value);
+
 function parsePrefixSeparators(value) {
   const separators = (typeof value === 'string' && value.trim() || defaultPrefixSeparators).split(/\s+/);
-  return separators.every(separator => /^[^\s[\]]$/u.test(separator)) ? [...new Set(separators)] : null;
+  return separators.every(isPrefixSeparator) ? [...new Set(separators)] : null;
 }
 
 function readLabelStyleRules(value) {
@@ -92,7 +94,7 @@ function findPrefixSeparator(label, separators) {
   let separatorLength = 0;
   for (const separator of separators) {
     const index = label.indexOf(separator);
-    if (index >= 0 && index < first) {
+    if (index >= 0 && (index < first || (index === first && separator.length > separatorLength))) {
       first = index;
       separatorLength = separator.length;
     }

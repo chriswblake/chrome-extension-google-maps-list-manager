@@ -8,9 +8,9 @@ Use **Defaults** to set the [starting Search, Group, and Sort values](settings-p
 
 ## Change title prefix separators
 
-Both `:` and `/` are enabled by default, so `Trips: Beach Stops` and `Trips / Beach Stops` have the same prefix. The first configured separator in the title ends the prefix. Spaces around it are ignored, and separators inside labels do not count.
+Both `:` and `/` are enabled by default, so `Trips: Beach Stops` and `Trips / Beach Stops` have the same prefix. The first matching separator in the title ends the prefix. If two separators match at the same spot, the longer one wins. Spaces around a separator are ignored, and separators inside labels do not count.
 
-1. Open **List management** and enter one or more supported characters in **Title prefix separators**, with a space between each one. A space cannot itself be a separator.
+1. In **List management → Title prefix separators**, enter one separator per box, up to three characters. Select **+** to add a box. Spaces and square brackets are not allowed.
 2. Use any configured separator between the prefix and name in your list titles.
 
 ## Configure label style rules
@@ -31,8 +31,6 @@ Emoji appearance depends on the device's emoji fonts.
 
 Label prefixes use `:` and `/` by default. These separators apply inside labels, not to list titles.
 
-1. In **Label styling**, edit **Label prefix separators** below **Add rule**. Separate each character with a space. Brackets are reserved for labels.
-2. Keep `:` and `/` to add to the defaults, or remove either to replace it. For example, enter `: / |` to add `|`.
+1. In **Label styling**, edit **Label prefix separators** below **Add rule**. Enter one separator per box, up to three characters. Select **+** to add a box.
+2. Clear a box to remove that separator. Press Enter or leave the box to save. If you clear every separator, `:` and `/` are restored.
 3. Turn on **Hide prefix** for the rules that should show only the value. Check the preview.
-
-Clear the field to restore the defaults.

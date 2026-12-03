@@ -3,7 +3,7 @@ const errorMessage = document.querySelector('#settings-error');
 const labelRuleList = document.querySelector('#label-rules');
 const labelRuleTemplate = document.querySelector('#label-rule');
 const addLabelRule = document.querySelector('#add-label-rule');
-const prefixInputs = document.querySelectorAll('[data-prefix-setting]');
+const prefixSettings = document.querySelectorAll('[data-prefix-setting]');
 const sectionButtons = document.querySelectorAll('nav button');
 const defaultFields = document.querySelector('#gmlm-default-fields');
 const defaultSearch = document.querySelector('#gmlm-default-search');
@@ -28,16 +28,15 @@ async function loadSetting() {
   try {
     const settings = await chrome.storage.local.get([
       ...Array.from(toggles, toggle => toggle.dataset.setting),
-      ...Array.from(prefixInputs, input => input.dataset.prefixSetting), 'labelStyleRules',
+      ...Array.from(prefixSettings, group => group.dataset.prefixSetting), 'labelStyleRules',
       ...listViewDefaultKeys
     ]);
     for (const toggle of toggles) {
       toggle.checked = settings[toggle.dataset.setting] === true;
       toggle.disabled = false;
     }
-    for (const input of prefixInputs) {
-      input.value = parsePrefixSeparators(settings[input.dataset.prefixSetting])?.join(' ') ?? defaultPrefixSeparators;
-      input.disabled = false;
+    for (const group of prefixSettings) {
+      loadPrefixSetting(group, settings[group.dataset.prefixSetting]);
     }
     labelPrefixSeparators = parsePrefixSeparators(settings.labelPrefixSeparators)?.join(' ') ?? defaultPrefixSeparators;
     for (const rule of readLabelStyleRules(settings.labelStyleRules)) appendLabelRule(rule);
@@ -144,24 +143,53 @@ document.addEventListener('change', async event => {
   }
 });
 
-for (const input of prefixInputs) {
-  input.addEventListener('keydown', event => {
-    if (event.key === 'Enter' && !event.isComposing) input.blur();
+function loadPrefixSetting(group, saved) {
+  const add = group.querySelector('button');
+  const inputs = () => Array.from(group.querySelectorAll('input'));
+  const name = group.querySelector('legend').textContent.startsWith('Title') ? 'Title' : 'Label';
+  const labelInputs = () => inputs().forEach((input, index) =>
+    input.setAttribute('aria-label', `${name} prefix separator ${index + 1}`));
+  const append = (value = '') => {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.spellcheck = false;
+    input.maxLength = 3;
+    input.value = value;
+    add.before(input);
+    labelInputs();
+    return input;
+  };
+  for (const separator of parsePrefixSeparators(saved) ?? parsePrefixSeparators()) append(separator);
+  add.addEventListener('click', () => (inputs().find(input => !input.value) ?? append()).focus());
+  group.addEventListener('keydown', event => {
+    if (event.target.matches('input') && event.key === 'Enter' && !event.isComposing) event.target.blur();
   });
-  input.addEventListener('change', async () => {
-    const separators = parsePrefixSeparators(input.value);
-    if (!separators) {
-      errorMessage.textContent = 'Enter one character per separator, separated by spaces. Brackets cannot be separators.';
+  group.addEventListener('change', async () => {
+    const seen = new Set();
+    let invalid = false;
+    for (const input of inputs()) {
+      const bad = input.value !== '' && !isPrefixSeparator(input.value);
+      if (bad) input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
+      invalid ||= bad;
+    }
+    if (invalid) {
+      errorMessage.textContent = 'Use 1 to 3 characters per separator, without spaces or square brackets.';
       errorMessage.hidden = false;
-      input.setAttribute('aria-invalid', 'true');
       return;
     }
-    const key = input.dataset.prefixSetting;
-    const value = separators.join(' ');
-    input.removeAttribute('aria-invalid');
+    for (const input of inputs()) {
+      if (!input.value || seen.has(input.value)) input.remove();
+      else seen.add(input.value);
+    }
+    if (!seen.size) {
+      for (const separator of parsePrefixSeparators()) append(separator);
+    }
+    labelInputs();
+    const key = group.dataset.prefixSetting;
+    const value = [...seen].join(' ') || defaultPrefixSeparators;
     try {
       await chrome.storage.local.set({ [key]: value });
-      if (parsePrefixSeparators(input.value)?.join(' ') === value) input.value = value;
       if (key === 'labelPrefixSeparators') {
         labelPrefixSeparators = value;
         renderLabelPreviews(readLabelRules());
@@ -172,6 +200,7 @@ for (const input of prefixInputs) {
       errorMessage.hidden = false;
     }
   });
+  group.disabled = false;
 }
 
 function appendLabelRule(rule) {

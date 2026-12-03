@@ -14,6 +14,21 @@ function displayWithoutRanges(title, ranges) {
   return ranges.slice().reverse().reduce((text, [start, end]) => text.slice(0, start) + text.slice(end), title);
 }
 
+test('prefix grouping uses the longest separator only at the first matching position', () => {
+  // Description: A short separator cannot consume just the start of a longer separator.
+  // Arrange
+  const title = 'Trips:: Beach >>> Sunset';
+  const separators = parsePrefixSeparators(': :: >>>');
+  const expected = ['Trips', 'Beach >>> Sunset'];
+
+  // Act
+  const { prefix, removals } = titlePrefixGroup(title, separators);
+  const displayed = displayWithoutRanges(title, removals);
+
+  // Assert
+  deepStrictEqual([prefix, displayed], expected);
+});
+
 test('label value grouping combines prefixed and plain labels with the same value', () => {
   // Description: Use configured separators and create one membership per distinct value.
   // Arrange

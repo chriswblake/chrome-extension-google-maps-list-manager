@@ -37,9 +37,11 @@
             <span><strong>Show list labels</strong><small>Show text in brackets or parentheses as labels beside list names.</small></span>
             <input data-setting="showListLabels" type="checkbox" aria-label="Show list labels" disabled>
           </label>
-          <label class="prefix-setting" for="title-prefix-separators">Title prefix separators</label>
-          <input id="title-prefix-separators" data-prefix-setting="titlePrefixSeparators" type="text" aria-describedby="title-prefix-help" spellcheck="false" disabled>
-          <small class="prefix-help" id="title-prefix-help">Separate characters with spaces. Press Enter to save. Blank restores <code>: /</code>.</small>
+          <fieldset class="gmlm-prefix-setting" data-prefix-setting="titlePrefixSeparators" aria-describedby="title-prefix-help" disabled>
+            <legend>Title prefix separators</legend>
+            <div class="gmlm-prefix-row"><button type="button" aria-label="Add title prefix separator">+</button></div>
+            <small class="prefix-help" id="title-prefix-help">Up to 3 characters per box. Clear a box to remove it. Enter or leave the box to save.</small>
+          </fieldset>
         </section>
         <section class="settings-card" id="list-defaults" aria-labelledby="list-defaults-title">
           <h2 id="list-defaults-title">Defaults</h2>
@@ -80,9 +82,11 @@
             <tbody id="label-rules"></tbody>
           </table>
           <button id="add-label-rule" type="button" disabled>Add rule</button>
-          <label class="prefix-setting" for="label-prefix-separators">Label prefix separators</label>
-          <input id="label-prefix-separators" data-prefix-setting="labelPrefixSeparators" type="text" aria-describedby="label-prefix-help" spellcheck="false" disabled>
-          <small class="prefix-help" id="label-prefix-help">Separate characters with spaces. Press Enter to save. Blank restores <code>: /</code>.</small>
+          <fieldset class="gmlm-prefix-setting" data-prefix-setting="labelPrefixSeparators" aria-describedby="label-prefix-help" disabled>
+            <legend>Label prefix separators</legend>
+            <div class="gmlm-prefix-row"><button type="button" aria-label="Add label prefix separator">+</button></div>
+            <small class="prefix-help" id="label-prefix-help">Up to 3 characters per box. Clear a box to remove it. Enter or leave the box to save.</small>
+          </fieldset>
         </section>
       </div>
       <p id="settings-error" role="status" hidden></p>
