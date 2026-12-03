@@ -92,8 +92,6 @@ function createListSort(toolbar) {
   const add = document.createElement('button');
   let nextField;
   const updateSortControls = () => {
-    const count = rules.childElementCount;
-    summary.textContent = count ? `Sort (${count})` : 'Sort';
     nextField = updateSortFieldOptions(rules, add);
     const addRow = rules.lastElementChild ?? box;
     if (add.parentElement !== addRow) addRow.append(add);
