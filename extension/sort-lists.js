@@ -62,13 +62,6 @@ function decorateListToolSelect(select) {
   return control;
 }
 
-function readSortRules(box) {
-  return Array.from(box.querySelectorAll('li'), rule => {
-    const [field, direction] = rule.querySelectorAll('select');
-    return [field.value, direction.value];
-  });
-}
-
 function matchListToolStyle(box, newList) {
   const nativeStyle = getComputedStyle(newList);
   // Maps can paint the button on a different layer, leaving its clickable element transparent.
@@ -86,42 +79,43 @@ function matchListToolStyle(box, newList) {
   }
 }
 
-function createListSort(toolbar) {
+function createListRulePanel(type, fields, savedRules) {
   const box = document.createElement('details');
-  box.className = 'gmlm-list-sort gmlm-list-tool';
+  box.className = `${type === 'sort' ? 'gmlm-list-sort' : 'gmlm-list-group-controls'} gmlm-list-tool`;
   const summary = document.createElement('summary');
-  summary.textContent = 'Sort';
+  const label = type === 'sort' ? 'Sort' : 'Group';
+  summary.textContent = label;
   const rules = document.createElement('ol');
   const add = document.createElement('button');
   let nextField;
-  const updateSortControls = () => {
-    nextField = updateSortFieldOptions(rules, add);
+  const updateControls = () => {
+    nextField = updateRuleFieldOptions(rules, add, fields);
     const addRow = rules.lastElementChild ?? box;
     if (add.parentElement !== addRow) addRow.append(add);
   };
   const rulesChanged = () => {
-    updateSortControls();
-    void saveListViewState('sort', readSortRules(box));
+    updateControls();
+    void saveListViewState(type, readListRules(rules));
     scheduleCount();
   };
   add.type = 'button';
-  add.className = 'gmlm-add-sort-rule';
+  add.className = 'gmlm-add-list-rule';
   add.textContent = '+';
-  add.setAttribute('aria-label', 'Add sort rule');
-  add.title = 'Add sort rule';
+  add.setAttribute('aria-label', `Add ${type} rule`);
+  add.title = `Add ${type} rule`;
   const appendRule = (sortBy, order) => {
     const rule = document.createElement('li');
-    const field = listToolSelect('Sort by', sortFields);
-    const direction = listToolSelect('Sort direction', { asc: 'Asc', desc: 'Desc' });
+    const field = listToolSelect(`${label} by`, fields);
+    const direction = listToolSelect(`${label} direction`, { asc: 'Asc', desc: 'Desc' });
     field.value = sortBy;
     direction.value = order;
     rule.addEventListener('change', rulesChanged);
     const remove = document.createElement('button');
     remove.type = 'button';
-    remove.className = 'gmlm-remove-sort-rule';
+    remove.className = 'gmlm-remove-list-rule';
     remove.append(listToolIcon('M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zm2-10h8v10H8zm7-5-1-1h-4L9 4H4v2h16V4z'));
-    remove.setAttribute('aria-label', 'Remove sort rule');
-    remove.title = 'Remove sort rule';
+    remove.setAttribute('aria-label', `Remove ${type} rule`);
+    remove.title = `Remove ${type} rule`;
     remove.addEventListener('click', () => {
       rule.remove();
       rulesChanged();
@@ -135,10 +129,9 @@ function createListSort(toolbar) {
     appendRule(nextField, 'asc').focus();
     rulesChanged();
   });
-  for (const [field, order] of uniqueSortRules(listViewState.sort)) appendRule(field, order);
+  for (const [field, order] of savedRules) appendRule(field, order);
   box.append(summary, rules);
-  updateSortControls();
-  toolbar.append(box);
+  updateControls();
   return box;
 }
 
@@ -161,7 +154,8 @@ function updateListSort(lists, toolbar) {
     if (!sortEnabled || !toolbar) return;
   }
   if (!sortBox?.isConnected) {
-    sortBox = createListSort(toolbar);
+    sortBox = createListRulePanel('sort', sortFields, uniqueListRules(listViewState.sort, sortFields));
+    toolbar.append(sortBox);
     sortPanel = lists.panel;
   }
   matchListToolStyle(sortBox, lists.newList);

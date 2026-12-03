@@ -36,7 +36,7 @@ chrome.runtime.onInstalled.addListener(async () => {
 const listViewFields = {
   ...listViewDefaultFields,
   groupOpenStates: value => value !== null && typeof value === 'object' && !Array.isArray(value) &&
-    Object.entries(value).every(([mode, entries]) => mode !== 'none' && Object.hasOwn(groupFields, mode) &&
+    Object.entries(value).every(([mode, entries]) => (mode === 'nested' || Object.hasOwn(groupFields, mode)) &&
       Array.isArray(entries) && entries.every(entry => Array.isArray(entry) && entry.length === 2 &&
         typeof entry[0] === 'string' && typeof entry[1] === 'boolean'))
 };

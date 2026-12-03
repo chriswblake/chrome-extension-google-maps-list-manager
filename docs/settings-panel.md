@@ -13,11 +13,11 @@ The toolbar popup provides the same controls as the [settings page](settings-pag
 Select **Defaults** to set the starting values for the Lists toolbar. Changes save automatically.
 
 - **Search:** Enter title text, or leave it blank to start without a search.
-- **Group:** Choose **None**, **Title Prefix**, **Label Prefix**, or **Label Value**. Choose ascending or descending order when grouping.
+- **Group:** Add rules for **Title Prefix**, **Label Prefix**, or **Label Value** in the nesting order you want. Choose a direction for each. Leave the rules empty for a flat list.
 - **Sort:** Add one or more rules and choose a different field for each. Leave the rules empty to keep the original list order.
 
 Search, Group, and Sort defaults are saved across browser restarts and apply the first time you open **Saved > Lists** in a tab. Changing those defaults doesn't affect tabs that have already opened **Lists**. Use **List management** to turn the tools on.
 
 Use **Expand groups by default** to start groups expanded. This also applies in open tabs to groups you haven't manually expanded or collapsed.
 
-![Defaults set to search for Beach, group by title prefix, and sort by prefix then title](images/list-view-defaults.png)
+![Defaults set to search for Beach, group by title prefix then label prefix, and sort by title](images/list-view-defaults.png)

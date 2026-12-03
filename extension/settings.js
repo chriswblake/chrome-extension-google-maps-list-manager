@@ -7,11 +7,7 @@ const prefixInputs = document.querySelectorAll('[data-prefix-setting]');
 const sectionButtons = document.querySelectorAll('nav button');
 const defaultFields = document.querySelector('#gmlm-default-fields');
 const defaultSearch = document.querySelector('#gmlm-default-search');
-const defaultGroup = document.querySelector('#gmlm-default-group');
-const defaultGroupDirection = document.querySelector('#gmlm-default-group-direction');
-const defaultSort = document.querySelector('#gmlm-default-sort');
-const defaultSortTemplate = document.querySelector('#gmlm-default-sort-rule');
-const addDefaultSortRule = document.querySelector('#gmlm-add-sort-default');
+const defaultRuleTemplate = document.querySelector('#gmlm-default-rule');
 const iconPicker = document.querySelector('#icon-picker');
 const iconLibraries = document.querySelector('#icon-libraries');
 const iconSearch = document.querySelector('#icon-search');
@@ -27,7 +23,6 @@ let iconLibrary;
 let draggedRule;
 let dropRule;
 let labelPrefixSeparators = defaultPrefixSeparators;
-let nextDefaultSortField;
 
 async function loadSetting() {
   try {
@@ -51,11 +46,8 @@ async function loadSetting() {
     addLabelRule.disabled = false;
     const { search, group, sort } = readListViewDefaults(settings);
     defaultSearch.value = search;
-    for (const [value, text] of Object.entries(groupFields)) defaultGroup.add(new Option(text, value));
-    [defaultGroup.value, defaultGroupDirection.value] = group;
-    defaultGroupDirection.disabled = defaultGroup.value === 'none';
-    for (const rule of sort) appendDefaultSortRule(rule);
-    nextDefaultSortField = updateSortFieldOptions(defaultSort, addDefaultSortRule);
+    loadDefaultRules('group', groupFields, group);
+    loadDefaultRules('sort', sortFields, sort);
     defaultFields.disabled = false;
   } catch {
     errorMessage.textContent = 'Could not load settings.';
@@ -73,42 +65,43 @@ async function saveListDefault(field, value) {
   }
 }
 
-function saveSortDefaults() {
-  nextDefaultSortField = updateSortFieldOptions(defaultSort, addDefaultSortRule);
-  return saveListDefault('sort', Array.from(defaultSort.children, row =>
-    Array.from(row.querySelectorAll('select'), select => select.value)
-  ));
-}
-
-function appendDefaultSortRule([field, direction]) {
-  const row = defaultSortTemplate.content.firstElementChild.cloneNode(true);
-  const [sortBy, sortDirection] = row.querySelectorAll('select');
-  for (const [value, text] of Object.entries(sortFields)) sortBy.add(new Option(text, value));
-  sortBy.value = field;
-  sortDirection.value = direction;
-  defaultSort.append(row);
-  return sortBy;
+function loadDefaultRules(type, fields, rules) {
+  const list = document.getElementById(`gmlm-default-${type}`);
+  const add = document.getElementById(`gmlm-add-${type}-default`);
+  const name = type === 'group' ? 'Group' : 'Sort';
+  const append = ([field, direction]) => {
+    const row = defaultRuleTemplate.content.firstElementChild.cloneNode(true);
+    const [by, order] = row.querySelectorAll('select');
+    by.setAttribute('aria-label', `${name} by`);
+    order.setAttribute('aria-label', `${name} direction`);
+    row.querySelector('button').setAttribute('aria-label', `Remove ${type} rule`);
+    for (const [value, text] of Object.entries(fields)) by.add(new Option(text, value));
+    by.value = field;
+    order.value = direction;
+    list.append(row);
+    return by;
+  };
+  for (const rule of rules) append(rule);
+  let nextField = updateRuleFieldOptions(list, add, fields);
+  const save = () => {
+    nextField = updateRuleFieldOptions(list, add, fields);
+    void saveListDefault(type, readListRules(list));
+  };
+  list.addEventListener('change', save);
+  list.addEventListener('click', event => {
+    const row = event.target.closest('button')?.closest('li');
+    if (!row) return;
+    row.remove();
+    save();
+    add.focus();
+  });
+  add.addEventListener('click', () => {
+    append([nextField, 'asc']).focus();
+    save();
+  });
 }
 
 defaultSearch.addEventListener('input', () => void saveListDefault('search', defaultSearch.value));
-for (const select of [defaultGroup, defaultGroupDirection]) {
-  select.addEventListener('change', () => {
-    defaultGroupDirection.disabled = defaultGroup.value === 'none';
-    void saveListDefault('group', [defaultGroup.value, defaultGroupDirection.value]);
-  });
-}
-defaultSort.addEventListener('change', saveSortDefaults);
-defaultSort.addEventListener('click', event => {
-  const row = event.target.closest('button')?.closest('li');
-  if (!row) return;
-  row.remove();
-  void saveSortDefaults();
-  addDefaultSortRule.focus();
-});
-addDefaultSortRule.addEventListener('click', () => {
-  appendDefaultSortRule([nextDefaultSortField, 'asc']).focus();
-  void saveSortDefaults();
-});
 
 async function sizeToolbarPopup() {
   try {

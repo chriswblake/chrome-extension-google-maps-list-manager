@@ -86,26 +86,26 @@
   transform: rotate(225deg);
 }
 
-.gmlm-list-sort ol {
+.gmlm-list-tool ol {
   margin-block: 8px;
   padding-inline-start: 20px;
 }
 
-.gmlm-list-sort ol:empty {
+.gmlm-list-tool ol:empty {
   display: none;
 }
 
-.gmlm-list-sort li {
+.gmlm-list-tool li {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.gmlm-list-sort li > .gmlm-list-select {
+.gmlm-list-tool li > .gmlm-list-select {
   min-inline-size: 0;
 }
 
-.gmlm-list-sort :is(.gmlm-add-sort-rule, .gmlm-remove-sort-rule) {
+.gmlm-list-tool :is(.gmlm-add-list-rule, .gmlm-remove-list-rule) {
   display: inline-grid;
   place-items: center;
   flex: none;
@@ -115,14 +115,14 @@
   border-radius: 50%;
 }
 
-.gmlm-list-sort .gmlm-add-sort-rule {
+.gmlm-list-tool .gmlm-add-list-rule {
   position: relative;
   border-color: transparent;
   font-size: 16px;
   line-height: 1;
 }
 
-.gmlm-add-sort-rule::before {
+.gmlm-add-list-rule::before {
   content: '';
   position: absolute;
   inset: 4px;
@@ -130,39 +130,35 @@
   border-radius: 50%;
 }
 
-.gmlm-list-sort .gmlm-remove-sort-rule {
+.gmlm-list-tool .gmlm-remove-list-rule {
   border-color: transparent;
 }
 
-.gmlm-list-sort .gmlm-remove-sort-rule svg {
+.gmlm-list-tool .gmlm-remove-list-rule svg {
   inline-size: 18px;
   block-size: 18px;
   fill: currentColor;
 }
 
-.gmlm-list-sort .gmlm-remove-sort-rule:hover {
+.gmlm-list-tool .gmlm-remove-list-rule:hover {
   background-color: color-mix(in srgb, currentColor 8%, transparent);
 }
 
-.gmlm-list-sort .gmlm-add-sort-rule:disabled {
+.gmlm-list-tool .gmlm-add-list-rule:disabled {
   display: none;
 }
 
-.gmlm-add-sort-rule:hover:not(:disabled)::before {
+.gmlm-add-list-rule:hover:not(:disabled)::before {
   border-color: currentColor;
 }
 
-.gmlm-list-sort > .gmlm-add-sort-rule {
+.gmlm-list-tool > .gmlm-add-list-rule {
   margin-block-start: 4px;
 }
 
 .gmlm-list-tool :is(summary, button, select):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
-}
-
-.gmlm-list-group-controls .gmlm-list-select {
-  margin: 8px 4px 0 0;
 }
 
 .gmlm-list-select {
@@ -240,24 +236,17 @@
     display: none;
   }
 
-  .gmlm-list-group-controls::details-content {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .gmlm-list-group-controls .gmlm-list-select {
-    margin: 0;
-    min-inline-size: 0;
-  }
-
-  .gmlm-list-sort ol {
+  .gmlm-list-tool ol {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     margin-block-start: 0;
     padding-inline-start: 0;
   }
+}
+
+.gmlm-list-group > div > .gmlm-list-group {
+  margin-inline-start: 16px;
 }
 
 .gmlm-list-group > summary {

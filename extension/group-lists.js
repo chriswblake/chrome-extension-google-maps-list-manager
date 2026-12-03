@@ -33,30 +33,10 @@ function updateListGroup(lists, toolbar) {
     return;
   }
   if (!groupBox?.isConnected) {
-    groupBox = document.createElement('details');
-    groupBox.className = 'gmlm-list-group-controls gmlm-list-tool';
-    const summary = document.createElement('summary');
-    summary.textContent = 'Group';
-    const field = listToolSelect('Group by', groupFields);
-    const direction = listToolSelect('Group direction', { asc: 'Asc', desc: 'Desc' });
-    const [savedField, savedDirection] = listViewState.group ?? [];
-    if (Object.hasOwn(groupFields, savedField)) field.value = savedField;
-    if (savedDirection === 'desc') direction.value = savedDirection;
-    direction.disabled = field.value === 'none';
-    groupBox.addEventListener('change', event => {
-      if (event.target === field) groupSections.clear();
-      direction.disabled = field.value === 'none';
-      void saveListViewState('group', [field.value, direction.value]);
-      scheduleCount();
-    });
-    groupBox.append(summary, decorateListToolSelect(field), decorateListToolSelect(direction));
+    groupBox = createListRulePanel('group', groupFields, readGroupRules(listViewState.group));
     toolbar.insertBefore(groupBox, sortBox ?? null);
   }
   matchListToolStyle(groupBox, lists.newList);
-}
-
-function readListGrouping() {
-  return groupBox ? Array.from(groupBox.querySelectorAll('select'), select => select.value) : ['none', 'asc'];
 }
 
 function titlePrefixGroup(title, separators) {
@@ -133,26 +113,67 @@ function labelValueGroups(title, separators) {
   return groups;
 }
 
-function groupListRows(rows, direction, sortRules, labelSeparators) {
+function groupRowPaths(title, fields, titleSeparators, labelSeparators) {
+  const titleGroup = fields.includes('prefix') ? titlePrefixGroup(title, titleSeparators) : null;
+  const byPrefix = fields.includes('label');
+  const byValue = fields.includes('labelValue');
+  const paths = new Map();
+  const add = (prefix = '', value = '', labelGroup = null) => {
+    const names = { prefix: titleGroup?.prefix ?? '', label: prefix, labelValue: value };
+    const path = fields.map(field => names[field]);
+    paths.set(JSON.stringify(path), { path, titleGroup, labelGroup });
+  };
+  if (byPrefix) {
+    const matched = new Set();
+    for (const [prefix, group] of labelPrefixGroups(title, labelSeparators)) {
+      if (!byValue) add(prefix, '', group);
+      else {
+        for (const [index, value] of group.values) {
+          matched.add(index);
+          add(prefix, value, group);
+        }
+      }
+    }
+    if (byValue) {
+      for (const { text, index } of readListLabels(title)) {
+        if (!matched.has(index)) add('', withoutLabelPrefix(text.trim(), labelSeparators));
+      }
+    }
+  } else if (byValue) {
+    for (const value of labelValueGroups(title, labelSeparators).keys()) add('', value);
+  }
+  if (!paths.size) add();
+  return paths.values();
+}
+
+function groupListRows(rows, rules, sortRules, labelSeparators, depth = 0) {
   const groups = new Map();
   for (const row of rows) {
-    for (const [name, variant] of row.variants) {
-      if (!groups.has(name)) groups.set(name, []);
-      groups.get(name).push(variant);
-    }
+    const name = row.path[depth];
+    if (!groups.has(name)) groups.set(name, []);
+    groups.get(name).push(row);
   }
+  const [field, direction] = rules[depth];
   return Array.from(groups).sort(([left], [right]) => {
     if (!left || !right) return Number(!left) - Number(!right);
     return sortCollator.compare(left, right) * (direction === 'desc' ? -1 : 1);
-  }).map(([name, members]) => [name, sortListRows(members, sortRules, labelSeparators)]);
+  }).map(([name, members]) => ({
+    field, name, count: new Set(members.map(row => row.source)).size,
+    children: depth + 1 < rules.length
+      ? groupListRows(members, rules, sortRules, labelSeparators, depth + 1)
+      : null,
+    rows: depth + 1 === rules.length ? sortListRows(members, sortRules, labelSeparators) : null
+  }));
 }
 
-function renderListGroups(groups, mode) {
-  const sections = [];
+function renderListGroups(groups) {
   const active = new Set();
-  const savedStates = new Map(listViewState.groupOpenStates?.[mode]);
-  for (const [name, members] of groups) {
-    const key = JSON.stringify([mode, name]);
+  const openStates = listViewState.groupOpenStates ?? {};
+  const render = ({ field, name, count, children, rows }, parents) => {
+    const path = [...parents, [field, name]];
+    const key = JSON.stringify(path);
+    const mode = parents.length ? 'nested' : field;
+    const stateKey = parents.length ? key : name;
     let section = groupSections.get(key);
     if (!section) {
       section = document.createElement('details');
@@ -167,21 +188,23 @@ function renderListGroups(groups, mode) {
         section.open = !section.open;
         const states = listViewState.groupOpenStates ?? {};
         const updated = new Map(states[mode]);
-        updated.set(name, section.open);
+        updated.set(stateKey, section.open);
         void saveListViewState('groupOpenStates', { ...states, [mode]: [...updated] });
       });
       section.addEventListener('toggle', scheduleCount);
       groupSections.set(key, section);
     }
-    const open = savedStates.get(name) ?? expandGroupsByDefault;
+    const open = openStates[mode]?.find(([id]) => id === stateKey)?.[1] ?? expandGroupsByDefault;
     if (section.open !== open) section.open = open;
-    const count = section.firstElementChild.lastElementChild;
-    const caption = `${members.length} ${members.length === 1 ? 'list' : 'lists'}`;
-    if (count.textContent !== caption) count.textContent = caption;
-    replaceListChildren(section.lastElementChild, members.map(row => row.clone));
-    sections.push(section);
+    const countNode = section.firstElementChild.lastElementChild;
+    const caption = `${count} ${count === 1 ? 'list' : 'lists'}`;
+    if (countNode.textContent !== caption) countNode.textContent = caption;
+    replaceListChildren(section.lastElementChild, children ? children.map(child => render(child, path)) :
+      rows.map(row => row.clone));
     active.add(key);
-  }
+    return section;
+  };
+  const sections = groups.map(group => render(group, []));
   for (const key of groupSections.keys()) {
     if (!active.has(key)) groupSections.delete(key);
   }

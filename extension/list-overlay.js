@@ -162,32 +162,30 @@ function isListMenu(control) {
     /\b(?:more(?: options| actions)?|menu)\b/i.test(label);
 }
 
-function snapshotOverlayRows(rows, field) {
+function snapshotOverlayRows(rows, fields, groupingKey) {
   const existing = new Map(cachedRows.map(entry => [entry.source, entry]));
   const styles = labelsEnabled ? labelStyles : null;
-  const separators = field === 'prefix' ? titleGroupSeparators : field === 'none' ? null : labelStyles.separators;
+  const titleSeparators = fields.includes('prefix') ? titleGroupSeparators : null;
+  const labelSeparators = fields.some(field => field !== 'prefix') ? labelStyles.separators : null;
   return Array.from(rows, ([source, { title, titleRange }]) => {
     const signature = source.innerHTML;
     const previous = existing.get(source);
     const reuse = previous?.signature === signature && previous.title === title &&
-      previous.styles === styles && previous.field === field && previous.separators === separators;
-    const variants = reuse ? previous.variants : new Map();
+      previous.styles === styles && previous.groupingKey === groupingKey &&
+      previous.titleSeparators === titleSeparators && previous.labelSeparators === labelSeparators;
+    const variants = reuse ? previous.variants : [];
     if (!reuse) {
       const text = titleRange.toString();
-      const titleGroup = field === 'prefix' ? titlePrefixGroup(text, separators) : null;
-      const groups = field === 'label' ? labelPrefixGroups(text, separators) :
-        field === 'labelValue' ? labelValueGroups(text, separators) : new Map();
-      if (!groups.size) groups.set(titleGroup?.prefix ?? '', titleGroup);
-      for (const [name, group] of groups) {
+      for (const { path, titleGroup, labelGroup: group } of groupRowPaths(text, fields, titleSeparators, labelSeparators)) {
         const clone = makeOverlayRow(source);
-        const removals = styles && group?.values ? [] : group?.removals ?? [];
+        const removals = [...(titleGroup?.removals ?? []), ...(styles ? [] : group?.removals ?? [])];
         const labelGroup = (styles || removals.length) &&
           renderListTitle(source, clone, titleRange, styles, removals, group?.values);
-        variants.set(name, { clone, labelGroup, title });
+        variants.push({ clone, labelGroup, title, source, path });
       }
     }
     const controls = listRowControls(source);
-    for (const variant of variants.values()) {
+    for (const variant of variants) {
       for (const [index, control] of listRowControls(variant.clone).entries()) {
         if (!controls[index]) continue;
         const menu = isListMenu(controls[index]);
@@ -195,7 +193,7 @@ function snapshotOverlayRows(rows, field) {
         overlaySources.set(control, { control: controls[index], row: source, menu });
       }
     }
-    return { source, title, signature, styles, field, separators, variants, group: source.parentElement };
+    return { source, title, signature, styles, groupingKey, titleSeparators, labelSeparators, variants, group: source.parentElement };
   });
 }
 
@@ -272,9 +270,11 @@ function updateListOverlay(lists) {
   updateListSearch(lists, searchRow);
   updateListSort(lists, toolsRow);
   updateListGroup(lists, toolsRow);
-  const [field, direction] = readListGrouping();
-  if (rows.size >= cachedRows.length || Date.now() >= returnDeadline || cachedRows[0]?.field !== field) {
-    cachedRows = snapshotOverlayRows(rows, field);
+  const groupRules = groupBox ? readListRules(groupBox.querySelector('ol')) : [];
+  const fields = groupRules.map(([field]) => field);
+  const groupingKey = fields.join(',');
+  if (rows.size >= cachedRows.length || Date.now() >= returnDeadline || cachedRows[0]?.groupingKey !== groupingKey) {
+    cachedRows = snapshotOverlayRows(rows, fields, groupingKey);
   }
   setNativeNewList(lists.newList);
   if (nativeMenu?.popup && !isVisible(nativeMenu.popup)) closeNativeListMenu();
@@ -326,17 +326,17 @@ function updateListOverlay(lists) {
 
   const query = searchBox?.firstElementChild.value.trim().toLowerCase() ?? '';
   const matches = cachedRows.filter(row => row.title.toLowerCase().includes(query));
-  const sortRules = sortBox ? readSortRules(sortBox) : [];
+  const sortRules = sortBox ? readListRules(sortBox.querySelector('ol')) : [];
   const variants = [];
   for (const { source, variants: copies } of matches) {
-    for (const variant of copies.values()) {
+    for (const variant of copies) {
       variant.clone.inert = !rows.has(source);
       variants.push(variant);
     }
   }
-  const children = field === 'none' ?
-    sortOverlayRows(matches, sortRules, labelStyles.separators).map(row => row.variants.get('').clone) :
-    renderListGroups(groupListRows(matches, direction, sortRules, labelStyles.separators), field);
+  const children = groupRules.length ?
+    renderListGroups(groupListRows(variants, groupRules, sortRules, labelStyles.separators)) :
+    sortOverlayRows(matches, sortRules, labelStyles.separators).map(row => row.variants[0].clone);
   replaceListChildren(results, children);
   if (searchBox) {
     const status = searchBox.lastElementChild;

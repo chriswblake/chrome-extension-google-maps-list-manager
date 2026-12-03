@@ -51,15 +51,10 @@
               <input id="gmlm-default-search" type="search" placeholder="No search">
             </div>
             <div class="gmlm-default-setting">
-              <label class="gmlm-default-heading" for="gmlm-default-group">Group</label>
+              <h3 class="gmlm-default-heading" id="gmlm-default-group-title">Group</h3>
               <div class="gmlm-default-controls">
-                <div class="gmlm-default-row">
-                  <select id="gmlm-default-group"></select>
-                  <select id="gmlm-default-group-direction" aria-label="Group direction" disabled>
-                    <option value="asc">Ascending</option>
-                    <option value="desc">Descending</option>
-                  </select>
-                </div>
+                <ol class="gmlm-default-rules" id="gmlm-default-group" aria-labelledby="gmlm-default-group-title"></ol>
+                <button class="gmlm-add-default-rule" id="gmlm-add-group-default" type="button" aria-label="Add group rule">+ Add rule</button>
                 <label class="tool-setting">
                   <span><strong>Expand groups by default</strong><small>Applies in open tabs unless you've already set a group's state.</small></span>
                   <input data-setting="expandGroupsByDefault" type="checkbox" aria-label="Expand groups by default" disabled>
@@ -69,8 +64,8 @@
             <div class="gmlm-default-setting">
               <h3 class="gmlm-default-heading" id="gmlm-default-sort-title">Sort</h3>
               <div class="gmlm-default-controls">
-                <ol id="gmlm-default-sort" aria-labelledby="gmlm-default-sort-title"></ol>
-                <button type="button" id="gmlm-add-sort-default">+ Add rule</button>
+                <ol class="gmlm-default-rules" id="gmlm-default-sort" aria-labelledby="gmlm-default-sort-title"></ol>
+                <button class="gmlm-add-default-rule" id="gmlm-add-sort-default" type="button" aria-label="Add sort rule">+ Add rule</button>
               </div>
             </div>
           </fieldset>
@@ -92,16 +87,15 @@
       </div>
       <p id="settings-error" role="status" hidden></p>
     </main>
-    <template id="gmlm-default-sort-rule">
+    <template id="gmlm-default-rule">
       <li>
         <div class="gmlm-default-row">
-          <select aria-label="Sort by">
-          </select>
-          <select aria-label="Sort direction">
+          <select></select>
+          <select>
             <option value="asc">Ascending</option>
             <option value="desc">Descending</option>
           </select>
-          <button type="button" aria-label="Remove sort rule">Remove</button>
+          <button type="button">Remove</button>
         </div>
       </li>
     </template>

@@ -6,8 +6,8 @@ const { runInNewContext } = require('node:vm');
 const sortScript = readFileSync(`${__dirname}/../extension/sort-lists.js`, 'utf8');
 const labelScript = readFileSync(`${__dirname}/../extension/label-rules.js`, 'utf8');
 const groupScript = readFileSync(`${__dirname}/../extension/group-lists.js`, 'utf8');
-const { titlePrefixGroup, labelPrefixGroups, labelValueGroups, groupListRows, parsePrefixSeparators } = runInNewContext(
-  `${sortScript}\n${labelScript}\n${groupScript}\n({ titlePrefixGroup, labelPrefixGroups, labelValueGroups, groupListRows, parsePrefixSeparators });`
+const { titlePrefixGroup, labelPrefixGroups, labelValueGroups, groupRowPaths, groupListRows, parsePrefixSeparators } = runInNewContext(
+  `${sortScript}\n${labelScript}\n${groupScript}\n({ titlePrefixGroup, labelPrefixGroups, labelValueGroups, groupRowPaths, groupListRows, parsePrefixSeparators });`
 );
 
 function displayWithoutRanges(title, ranges) {
@@ -125,15 +125,16 @@ test('group order is independent of member sorting and ungrouped stays last', ()
   // Description: Group direction and title sort direction are separate, even across native containers.
   // Arrange
   const rows = [
-    { variants: new Map([['Trips', { title: 'Beach Walks' }], ['Local', { title: 'Beach Walks' }]]) },
-    { variants: new Map([['', { title: 'Unlabeled' }]]) },
-    { variants: new Map([['Local', { title: 'Bakeries' }]]) },
-    { variants: new Map([['Trips', { title: 'Art Stops' }]]) }
+    { path: ['Trips'], title: 'Beach Walks' },
+    { path: ['Local'], title: 'Beach Walks' },
+    { path: [''], title: 'Unlabeled' },
+    { path: ['Local'], title: 'Bakeries' },
+    { path: ['Trips'], title: 'Art Stops' }
   ];
-  const ascending = 'asc';
-  const descending = 'desc';
+  const ascending = [['prefix', 'asc']];
+  const descending = [['prefix', 'desc']];
   const sortRules = [['title', 'asc']];
-  const summarize = groups => Array.from(groups, ([name, members]) => [name, Array.from(members, row => row.title)]);
+  const summarize = groups => Array.from(groups, ({ name, rows: members }) => [name, Array.from(members, row => row.title)]);
   const trips = ['Trips', ['Art Stops', 'Beach Walks']];
   const local = ['Local', ['Bakeries', 'Beach Walks']];
   const ungrouped = ['', ['Unlabeled']];
@@ -145,4 +146,28 @@ test('group order is independent of member sorting and ungrouped stays last', ()
   // Assert
   deepStrictEqual(summarize(asc), [local, trips, ungrouped]);
   deepStrictEqual(summarize(desc), [trips, local, ungrouped]);
+});
+
+test('nested label fields stay paired and parent counts do not duplicate lists', () => {
+  // Description: A list may appear in several children without combining unrelated labels.
+  // Arrange
+  const title = 'Trips / Lunch [food/noodles](city/tokyo)[food/sushi][noodles]';
+  const fields = ['label', 'prefix', 'labelValue'];
+  const separators = parsePrefixSeparators();
+  const rules = [['label', 'asc'], ['prefix', 'asc'], ['labelValue', 'desc']];
+  const sortRules = [];
+  const expected = [
+    ['city', 1, 'Trips', ['tokyo']],
+    ['food', 1, 'Trips', ['sushi', 'noodles']],
+    ['', 1, 'Trips', ['noodles']]
+  ];
+
+  // Act
+  const rows = Array.from(groupRowPaths(title, fields, separators, separators), ({ path }) => ({ path, title, source: title }));
+  const groups = groupListRows(rows, rules, sortRules, separators);
+  const summary = Array.from(groups, ({ name, count, children: [child] }) =>
+    [name, count, child.name, Array.from(child.children, group => group.name)]);
+
+  // Assert
+  deepStrictEqual(summary, expected);
 });

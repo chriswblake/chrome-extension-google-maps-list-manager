@@ -40,9 +40,12 @@ Grouping organizes lists into collapsible sections. **Group lists** is off by de
 - Lists without a matching prefix or value appear in **Ungrouped**, after the named groups in either direction.
 
 1. Turn on **Group lists** in the [toolbar popup](settings-panel.md) or [Options](settings-page.md).
-2. In **Saved > Lists**, open **Group**, choose **Title Prefix**, **Label Prefix**, or **Label Value**, and choose ascending or descending order.
+2. In **Saved > Lists**, open **Group** and select **+**. Choose **Title Prefix**, **Label Prefix**, or **Label Value** and a direction.
 3. Groups start collapsed. To change this, open [Defaults](settings-panel.md#set-defaults) and turn on **Expand groups by default**. Select a group heading to override the setting for that group. Your choice is restored after refreshing the same Maps tab.
-4. Choose **None** to return to a flat list.
+4. Add another rule to nest groups inside the previous level. Use each field only once. If you use both **Label Prefix** and **Label Value**, they come from the same label. Sort rules apply within the innermost groups.
+5. Remove all grouping rules to return to a flat list.
+
+![Label values nested under their label prefixes](images/nested-grouping.png)
 
 ## Sort lists
 

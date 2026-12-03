@@ -17,6 +17,7 @@ The **Lists** toolbar puts Search beside **New list**, with Group and Sort side 
 - [x] Group lists by prefix into folding regions
   - by title prefix (Default `:` and `/`), asc/desc.
   - by label prefix, asc/desc
+  - add multiple grouping rules to create nested sections.
   - Sorting applies within a single group.
 
 - [x]  Sort lists - Apply 1 or more layers of sorting. Example: `by label prefix (asc) then label value (desc)`
