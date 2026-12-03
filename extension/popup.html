@@ -19,47 +19,64 @@
           <button type="button" aria-controls="list-management" aria-pressed="false">List management</button>
           <button type="button" aria-controls="label-styling" aria-pressed="false">Label styling</button>
         </nav>
-        <section class="settings-card" id="list-management" aria-labelledby="list-management-title" hidden>
-          <h2 id="list-management-title">List management</h2>
-          <label class="tool-setting">
-            <span><strong>Search list titles</strong><small>Show Search in the Lists toolbar.</small></span>
-            <input data-setting="searchListTitles" type="checkbox" aria-label="Search list titles" disabled>
-          </label>
-          <label class="tool-setting">
-            <span><strong>Group lists</strong><small>Show group controls in the Lists toolbar.</small></span>
-            <input data-setting="groupLists" type="checkbox" aria-label="Group lists" disabled>
-          </label>
-          <label class="tool-setting">
-            <span><strong>Sort lists</strong><small>Show sort controls in the Lists toolbar.</small></span>
-            <input data-setting="sortLists" type="checkbox" aria-label="Sort lists" disabled>
-          </label>
-          <label class="tool-setting">
-            <span><strong>Show list labels</strong><small>Show text in brackets or parentheses as labels beside list names.</small></span>
-            <input data-setting="showListLabels" type="checkbox" aria-label="Show list labels" disabled>
-          </label>
-          <fieldset class="gmlm-prefix-setting" data-prefix-setting="titlePrefixSeparators" aria-describedby="title-prefix-help" disabled>
-            <legend>Title prefix separators</legend>
-            <div class="gmlm-prefix-row"><button type="button" aria-label="Add title prefix separator">+</button></div>
-            <small class="prefix-help" id="title-prefix-help">Up to 3 characters per box. Clear a box to remove it. Enter or leave the box to save.</small>
-          </fieldset>
-        </section>
+        <div class="gmlm-settings-panels" id="list-management" hidden>
+          <section class="settings-card" aria-labelledby="list-features-title">
+            <h2 id="list-features-title">Features</h2>
+            <label class="tool-setting">
+              <span><strong>Enable general search</strong><small>Show Search in the Lists toolbar.</small></span>
+              <input data-setting="searchListTitles" type="checkbox" aria-label="Enable general search" disabled>
+            </label>
+            <label class="tool-setting">
+              <span><strong>Enable grouping</strong><small>Show group controls in the Lists toolbar.</small></span>
+              <input data-setting="groupLists" type="checkbox" aria-label="Enable grouping" disabled>
+            </label>
+            <label class="tool-setting">
+              <span><strong>Enable sorting</strong><small>Show sort controls in the Lists toolbar.</small></span>
+              <input data-setting="sortLists" type="checkbox" aria-label="Enable sorting" disabled>
+            </label>
+            <label class="tool-setting">
+              <span><strong>Enable labels</strong><small>Show text in brackets or parentheses as labels beside list names.</small></span>
+              <input data-setting="showListLabels" type="checkbox" aria-label="Enable labels" disabled>
+            </label>
+          </section>
+          <section class="settings-card" aria-labelledby="list-config-title">
+            <h2 id="list-config-title">Config</h2>
+            <fieldset class="gmlm-prefix-setting" data-prefix-setting="titlePrefixSeparators" aria-describedby="title-prefix-help" disabled>
+              <legend>Title prefix separators</legend>
+              <div class="gmlm-prefix-row"><button type="button" aria-label="Add title prefix separator">+</button></div>
+              <small class="prefix-help" id="title-prefix-help">Up to 3 characters per box. Clear a box to remove it. Enter or leave the box to save.</small>
+            </fieldset>
+            <fieldset class="gmlm-prefix-setting" data-prefix-setting="labelPrefixSeparators" aria-describedby="label-prefix-help" disabled>
+              <legend>Label prefix separators</legend>
+              <div class="gmlm-prefix-row"><button type="button" aria-label="Add label prefix separator">+</button></div>
+              <small class="prefix-help" id="label-prefix-help">Up to 3 characters per box. Clear a box to remove it. Enter or leave the box to save.</small>
+            </fieldset>
+          </section>
+        </div>
         <section class="settings-card" id="list-defaults" aria-labelledby="list-defaults-title">
           <h2 id="list-defaults-title">Defaults</h2>
-          <p>Search, Group, and Sort defaults apply the first time you open Lists in a tab. Changes save automatically.</p>
-          <p>To show these tools in Google Maps, turn them on in List management.</p>
+          <p>Use these settings for new tabs.</p>
           <fieldset id="gmlm-default-fields" disabled>
             <div class="gmlm-default-setting">
               <label class="gmlm-default-heading" for="gmlm-default-search">Search</label>
-              <input id="gmlm-default-search" type="search" placeholder="No search">
+              <div class="gmlm-default-controls">
+                <input id="gmlm-default-search" type="search" placeholder="No search" aria-describedby="gmlm-default-search-help">
+                <ul id="gmlm-default-search-help">
+                  <li>Require all terms, use a space: <code>tokyo food</code></li>
+                  <li>Match any term, use a comma: <code>noodles,pizza</code></li>
+                  <li>Exclude a term, use a minus: <code>-coffee</code></li>
+                  <li>Match exact phrase, use quotes: <code>"not tasty"</code></li>
+                </ul>
+              </div>
             </div>
             <div class="gmlm-default-setting">
               <h3 class="gmlm-default-heading" id="gmlm-default-group-title">Group</h3>
               <div class="gmlm-default-controls">
                 <ol class="gmlm-default-rules" id="gmlm-default-group" aria-labelledby="gmlm-default-group-title"></ol>
-                <button class="gmlm-add-default-rule" id="gmlm-add-group-default" type="button" aria-label="Add group rule">+ Add rule</button>
+                <button class="gmlm-add-default-rule" id="gmlm-add-group-default" type="button" aria-label="Add group rule" title="Add group rule">+</button>
                 <label class="tool-setting">
-                  <span><strong>Expand groups by default</strong><small>Applies in open tabs unless you've already set a group's state.</small></span>
-                  <input data-setting="expandGroupsByDefault" type="checkbox" aria-label="Expand groups by default" disabled>
+                  <span><strong>Start Expanded</strong><small>Expansion state is remembered per tab.</small></span>
+                  <input data-setting="expandGroupsByDefault" type="checkbox" aria-label="Expand all" disabled>
                 </label>
               </div>
             </div>
@@ -67,26 +84,21 @@
               <h3 class="gmlm-default-heading" id="gmlm-default-sort-title">Sort</h3>
               <div class="gmlm-default-controls">
                 <ol class="gmlm-default-rules" id="gmlm-default-sort" aria-labelledby="gmlm-default-sort-title"></ol>
-                <button class="gmlm-add-default-rule" id="gmlm-add-sort-default" type="button" aria-label="Add sort rule">+ Add rule</button>
+                <button class="gmlm-add-default-rule" id="gmlm-add-sort-default" type="button" aria-label="Add sort rule" title="Add sort rule">+</button>
               </div>
             </div>
           </fieldset>
         </section>
         <section class="settings-card" id="label-styling" aria-labelledby="label-styling-title" hidden>
-          <h2 id="label-styling-title">Label style rules</h2>
-          <p>First matching rule wins. Use <code>*</code> to match any text.</p>
-          <table class="label-rules" aria-label="Label style rules">
+          <h2 id="label-styling-title">Label styles</h2>
+          <p>First matching rule is applied. Use <code>*</code> to match any text.</p>
+          <table class="label-rules" aria-labelledby="label-styling-title">
             <thead>
-              <tr><th scope="col">Pattern</th><th scope="col">Background color</th><th scope="col">Icon</th><th scope="col" class="rule-option">Hide text</th><th scope="col" class="rule-option">Hide prefix</th><th scope="col">Preview</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+              <tr><th scope="col">Pattern</th><th scope="col">Background color</th><th scope="col">Icon</th><th scope="col" class="rule-option">Show prefix</th><th scope="col" class="rule-option">Show value</th><th scope="col">Preview</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
             </thead>
             <tbody id="label-rules"></tbody>
           </table>
-          <button id="add-label-rule" type="button" disabled>Add rule</button>
-          <fieldset class="gmlm-prefix-setting" data-prefix-setting="labelPrefixSeparators" aria-describedby="label-prefix-help" disabled>
-            <legend>Label prefix separators</legend>
-            <div class="gmlm-prefix-row"><button type="button" aria-label="Add label prefix separator">+</button></div>
-            <small class="prefix-help" id="label-prefix-help">Up to 3 characters per box. Clear a box to remove it. Enter or leave the box to save.</small>
-          </fieldset>
+          <button id="add-label-rule" type="button" disabled>+ Add style</button>
         </section>
       </div>
       <p id="settings-error" role="status" hidden></p>
@@ -96,10 +108,12 @@
         <div class="gmlm-default-row">
           <select></select>
           <select>
-            <option value="asc">Ascending</option>
-            <option value="desc">Descending</option>
+            <option value="asc">Asc</option>
+            <option value="desc">Desc</option>
           </select>
-          <button type="button">Remove</button>
+          <button class="gmlm-remove-default-rule" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zm2-10h8v10H8zm7-5-1-1h-4L9 4H4v2h16V4z"/></svg>
+          </button>
         </div>
       </li>
     </template>
@@ -113,18 +127,13 @@
         </td>
         <td><label class="label-color"><input aria-label="Background color" name="color" type="color"><span aria-hidden="true"></span></label></td>
         <td><button class="choose-icon" type="button" aria-haspopup="dialog"><span></span></button></td>
-        <td class="rule-option"><input aria-label="Hide text" name="hideText" type="checkbox"></td>
-        <td class="rule-option"><input aria-label="Hide prefix" name="hidePrefix" type="checkbox"></td>
+        <td class="rule-option"><input aria-label="Show prefix" name="showPrefix" type="checkbox"></td>
+        <td class="rule-option"><input aria-label="Show Value" name="showText" type="checkbox"></td>
         <td class="rule-preview"></td>
         <td>
-          <details class="rule-actions">
-            <summary aria-label="Rule actions" title="Rule actions">&hellip;</summary>
-            <div>
-              <button type="button" data-action="up">Move up</button>
-              <button type="button" data-action="down">Move down</button>
-              <button type="button" data-action="remove">Remove</button>
-            </div>
-          </details>
+          <button class="gmlm-remove-label-rule" type="button" aria-label="Remove label rule" title="Remove label rule">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zm2-10h8v10H8zm7-5-1-1h-4L9 4H4v2h16V4z"/></svg>
+          </button>
         </td>
       </tr>
     </template>
@@ -146,6 +155,7 @@
     <script src="standard-emoji.js"></script>
     <script src="label-rules.js"></script>
     <script src="list-view-defaults.js"></script>
+    <script src="list-tool-select.js"></script>
     <script src="settings.js"></script>
   </body>
 </html>
