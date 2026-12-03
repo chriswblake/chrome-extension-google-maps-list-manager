@@ -33,3 +33,17 @@ test('falls back for absent or invalid defaults without dropping a valid setting
   // Assert
   deepStrictEqual(structuredClone(defaults), expected);
 });
+
+test('keeps the first rule for each saved sort field', () => {
+  // Description: A second rule for the same field cannot break ties, even in the opposite direction.
+  // Arrange
+  const sort = [['prefix', 'desc'], ['title', 'asc'], ['prefix', 'asc'], ['label', 'desc']];
+  const settings = { 'list-view-default:sort': sort };
+  const expected = [['prefix', 'desc'], ['title', 'asc'], ['label', 'desc']];
+
+  // Act
+  const defaults = readListViewDefaults(settings);
+
+  // Assert
+  deepStrictEqual(structuredClone(defaults.sort), expected);
+});

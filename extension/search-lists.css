@@ -136,7 +136,11 @@
   background-color: color-mix(in srgb, currentColor 8%, transparent);
 }
 
-.gmlm-add-sort-rule:hover::before {
+.gmlm-list-sort .gmlm-add-sort-rule:disabled {
+  display: none;
+}
+
+.gmlm-add-sort-rule:hover:not(:disabled)::before {
   border-color: currentColor;
 }
 

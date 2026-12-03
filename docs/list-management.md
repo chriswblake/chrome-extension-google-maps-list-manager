@@ -49,6 +49,7 @@ Sort by title, prefix, or label without changing your saved lists. Sorting works
 
 - **Prefix** uses the first `:` or `/` outside brackets. **Label** uses the first bracketed label. Lists without the selected prefix or label sort last for that rule.
 - Rules run from top to bottom. If grouping is on, rules apply within each group.
+- Each sort field can be used once, even with a different direction. To reuse a field, change or remove its existing rule.
 
 1. Turn on **Sort lists** in the [toolbar popup](settings-panel.md) or [Options](settings-page.md).
 2. In **Saved > Lists**, open **Sort**. Select **+** to add a rule, choose **Title**, **Prefix**, or **Label**, then choose ascending or descending.

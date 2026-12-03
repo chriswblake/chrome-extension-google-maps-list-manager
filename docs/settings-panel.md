@@ -14,7 +14,7 @@ Select **Defaults** to set the starting values for the Lists toolbar. Changes sa
 
 - **Search:** Enter title text, or leave it blank to start without a search.
 - **Group:** Choose **None**, **Title Prefix**, or **Label Prefix**. Choose ascending or descending order when grouping.
-- **Sort:** Add one or more rules and choose a field and direction for each. Leave the rules empty to keep the original list order.
+- **Sort:** Add one or more rules and choose a different field for each. Leave the rules empty to keep the original list order.
 
 Search, Group, and Sort defaults are saved across browser restarts and apply the first time you open **Saved > Lists** in a tab. Changing those defaults doesn't affect tabs that have already opened **Lists**. Use **List management** to turn the tools on.
 

@@ -1,4 +1,3 @@
-const sortFields = { title: 'Title', prefix: 'Prefix', label: 'Label' };
 const sortCollator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
 // Material Symbols Outlined; see material-symbols.LICENSE.
 const listToolIcons = {
@@ -91,9 +90,11 @@ function createListSort(toolbar) {
   summary.textContent = 'Sort';
   const rules = document.createElement('ol');
   const add = document.createElement('button');
+  let nextField;
   const updateSortControls = () => {
     const count = rules.childElementCount;
     summary.textContent = count ? `Sort (${count})` : 'Sort';
+    nextField = updateSortFieldOptions(rules, add);
     const addRow = rules.lastElementChild ?? box;
     if (add.parentElement !== addRow) addRow.append(add);
   };
@@ -130,16 +131,10 @@ function createListSort(toolbar) {
     return field;
   };
   add.addEventListener('click', () => {
-    appendRule('title', 'asc').focus();
+    appendRule(nextField, 'asc').focus();
     rulesChanged();
   });
-  if (Array.isArray(listViewState.sort)) {
-    for (const savedRule of listViewState.sort) {
-      if (!Array.isArray(savedRule)) continue;
-      const [field, order] = savedRule;
-      if (Object.hasOwn(sortFields, field) && (order === 'asc' || order === 'desc')) appendRule(field, order);
-    }
-  }
+  for (const [field, order] of uniqueSortRules(listViewState.sort)) appendRule(field, order);
   box.append(summary, rules);
   updateSortControls();
   toolbar.append(box);
