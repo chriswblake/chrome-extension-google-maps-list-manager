@@ -31,6 +31,6 @@ Emoji appearance depends on the device's emoji fonts.
 
 Label prefixes use `:` and `/` by default. These separators apply inside labels, not to list titles.
 
-1. In **Label styling**, edit **Label prefix separators** below **Add rule**. Enter one separator per box, up to three characters. Select **+** to add a box.
+1. In **List management → Config → Label prefix separators**, enter one separator per box, up to three characters. Select **+** to add a box.
 2. Clear a box to remove that separator. Press Enter or leave the box to save. If you clear every separator, `:` and `/` are restored.
-3. Turn on **Hide prefix** for the rules that should show only the value. Check the preview.
+3. In **Label styling**, turn on **Hide prefix** for the rules that should show only the value. Check the preview.

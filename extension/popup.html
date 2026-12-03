@@ -46,6 +46,11 @@
               <div class="gmlm-prefix-row"><button type="button" aria-label="Add title prefix separator">+</button></div>
               <small class="prefix-help" id="title-prefix-help">Up to 3 characters per box. Clear a box to remove it. Enter or leave the box to save.</small>
             </fieldset>
+            <fieldset class="gmlm-prefix-setting" data-prefix-setting="labelPrefixSeparators" aria-describedby="label-prefix-help" disabled>
+              <legend>Label prefix separators</legend>
+              <div class="gmlm-prefix-row"><button type="button" aria-label="Add label prefix separator">+</button></div>
+              <small class="prefix-help" id="label-prefix-help">Up to 3 characters per box. Clear a box to remove it. Enter or leave the box to save.</small>
+            </fieldset>
           </section>
         </div>
         <section class="settings-card" id="list-defaults" aria-labelledby="list-defaults-title">
@@ -87,11 +92,6 @@
             <tbody id="label-rules"></tbody>
           </table>
           <button id="add-label-rule" type="button" disabled>Add rule</button>
-          <fieldset class="gmlm-prefix-setting" data-prefix-setting="labelPrefixSeparators" aria-describedby="label-prefix-help" disabled>
-            <legend>Label prefix separators</legend>
-            <div class="gmlm-prefix-row"><button type="button" aria-label="Add label prefix separator">+</button></div>
-            <small class="prefix-help" id="label-prefix-help">Up to 3 characters per box. Clear a box to remove it. Enter or leave the box to save.</small>
-          </fieldset>
         </section>
       </div>
       <p id="settings-error" role="status" hidden></p>
