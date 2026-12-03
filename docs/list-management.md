@@ -11,7 +11,16 @@ Search, Group, Sort, and list labels affect only **Lists**. You can still create
 
 ## Search list titles
 
-**Search** filters list titles as you type. It matches any part of a title, regardless of capitalization. Search is off by default.
+**Search** filters list titles as you type. It matches parts of titles without regard to capitalization. Search is off by default.
+
+| Search | Matches titles that… |
+| --- | --- |
+| `food okinawa` | Contain both `food` and `okinawa`. |
+| `food,okinawa` | Contain either `food` or `okinawa`. |
+| `"food okinawa"` | Contain the phrase `food okinawa`. |
+| `-coffee` | Do not contain `coffee`. |
+| `osaka,kyoto food` | Contain `food` and at least one of `osaka` or `kyoto`. |
+| `osaka -coffee,food` | Contain `osaka` and neither `coffee` nor `food`. |
 
 1. Turn on **Search list titles** in the [toolbar popup](settings-panel.md) or [Options](settings-page.md).
 2. In Google Maps, open **Saved > Lists**.

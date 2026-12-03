@@ -5,6 +5,30 @@ let searchEnabled = false;
 let searchBox;
 let searchPanel;
 
+function compileListSearch(query) {
+  const groups = [];
+  let alternative = false;
+  // Only open a phrase at a term boundary; a stray quote after a word is ignored.
+  for (const [token, minus, phrase] of query.toLowerCase().matchAll(/,|(?<![^\s,])(-?)"([^"]*)"?|[^\s,"]+/g)) {
+    if (token === ',') {
+      alternative = true;
+      continue;
+    }
+    if (alternative && groups.length) {
+      if (phrase ?? token) groups.at(-1).terms.push(phrase ?? token);
+    } else {
+      const exclude = phrase === undefined ? token.startsWith('-') : minus === '-';
+      const term = phrase ?? (exclude ? token.slice(1) : token);
+      if (term) groups.push({ exclude, terms: [term] });
+    }
+    alternative = false;
+  }
+  return title => {
+    const text = title.toLowerCase();
+    return groups.every(({ exclude, terms }) => terms.some(term => text.includes(term)) !== exclude);
+  };
+}
+
 async function watchListSearchSetting() {
   const setEnabled = value => {
     searchEnabled = value === true;

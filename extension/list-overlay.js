@@ -324,8 +324,9 @@ function updateListOverlay(lists) {
     }
   }
 
-  const query = searchBox?.firstElementChild.value.trim().toLowerCase() ?? '';
-  const matches = cachedRows.filter(row => row.title.toLowerCase().includes(query));
+  const query = searchBox?.firstElementChild.value.trim() ?? '';
+  const matchesTitle = compileListSearch(query);
+  const matches = cachedRows.filter(row => matchesTitle(row.title));
   const sortRules = sortBox ? readListRules(sortBox.querySelector('ol')) : [];
   const variants = [];
   for (const { source, variants: copies } of matches) {
