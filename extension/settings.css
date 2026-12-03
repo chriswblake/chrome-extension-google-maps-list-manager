@@ -47,6 +47,7 @@ nav button:hover, nav button[aria-pressed="true"] { background: var(--active);
   color: var(--accent); }
 nav button[aria-pressed="true"] { font-weight: 700; }
 .settings-card { padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.gmlm-settings-panels:not([hidden]) { display: grid; gap: 12px; }
 
 .tool-setting { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 4px; border-bottom: 1px solid var(--border); }
 .tool-setting:last-child { border-bottom: 0; padding-bottom: 0; }

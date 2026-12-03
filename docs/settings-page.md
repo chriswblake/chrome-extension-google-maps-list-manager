@@ -10,14 +10,14 @@ Use **Defaults** to set the [starting Search, Group, and Sort values](settings-p
 
 Both `:` and `/` are enabled by default, so `Trips: Beach Stops` and `Trips / Beach Stops` have the same prefix. The first matching separator in the title ends the prefix. If two separators match at the same spot, the longer one wins. Spaces around a separator are ignored, and separators inside labels do not count.
 
-1. In **List management → Title prefix separators**, enter one separator per box, up to three characters. Select **+** to add a box. Spaces and square brackets are not allowed.
+1. In **List management → Config → Title prefix separators**, enter one separator per box, up to three characters. Select **+** to add a box. Spaces and square brackets are not allowed.
 2. Use any configured separator between the prefix and name in your list titles.
 
 ## Configure label style rules
 
 Label style rules match the full label text, without brackets or parentheses, even when a label hides its prefix. See [Style labels](list-styling.md#style-labels) for matching examples.
 
-1. In the [toolbar popup](settings-panel.md) or **Options**, turn on **Show list labels** and open **Label styling**.
+1. In the [toolbar popup](settings-panel.md) or **Options**, turn on **Enable labels** under **List management → Features**, then open **Label styling**.
 2. Select **Add rule** and enter a pattern, such as `city:*`.
 3. Choose a **Background color**. Open **Icon**, then search or browse **Material Symbols** or **Emoji**. To clear an icon, empty the search and select **None**. Turn on **Hide prefix** to keep only the label value, or **Hide text** to show only the icon.
 4. Drag a rule by its handle to reorder it. Put specific rules above broader ones. You can also use **Move up** or **Move down** in **Rule actions**.

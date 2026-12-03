@@ -19,34 +19,39 @@
           <button type="button" aria-controls="list-management" aria-pressed="false">List management</button>
           <button type="button" aria-controls="label-styling" aria-pressed="false">Label styling</button>
         </nav>
-        <section class="settings-card" id="list-management" aria-labelledby="list-management-title" hidden>
-          <h2 id="list-management-title">List management</h2>
-          <label class="tool-setting">
-            <span><strong>Search list titles</strong><small>Show Search in the Lists toolbar.</small></span>
-            <input data-setting="searchListTitles" type="checkbox" aria-label="Search list titles" disabled>
-          </label>
-          <label class="tool-setting">
-            <span><strong>Group lists</strong><small>Show group controls in the Lists toolbar.</small></span>
-            <input data-setting="groupLists" type="checkbox" aria-label="Group lists" disabled>
-          </label>
-          <label class="tool-setting">
-            <span><strong>Sort lists</strong><small>Show sort controls in the Lists toolbar.</small></span>
-            <input data-setting="sortLists" type="checkbox" aria-label="Sort lists" disabled>
-          </label>
-          <label class="tool-setting">
-            <span><strong>Show list labels</strong><small>Show text in brackets or parentheses as labels beside list names.</small></span>
-            <input data-setting="showListLabels" type="checkbox" aria-label="Show list labels" disabled>
-          </label>
-          <fieldset class="gmlm-prefix-setting" data-prefix-setting="titlePrefixSeparators" aria-describedby="title-prefix-help" disabled>
-            <legend>Title prefix separators</legend>
-            <div class="gmlm-prefix-row"><button type="button" aria-label="Add title prefix separator">+</button></div>
-            <small class="prefix-help" id="title-prefix-help">Up to 3 characters per box. Clear a box to remove it. Enter or leave the box to save.</small>
-          </fieldset>
-        </section>
+        <div class="gmlm-settings-panels" id="list-management" hidden>
+          <section class="settings-card" aria-labelledby="list-features-title">
+            <h2 id="list-features-title">Features</h2>
+            <label class="tool-setting">
+              <span><strong>Enable general search</strong><small>Show Search in the Lists toolbar.</small></span>
+              <input data-setting="searchListTitles" type="checkbox" aria-label="Enable general search" disabled>
+            </label>
+            <label class="tool-setting">
+              <span><strong>Enable grouping</strong><small>Show group controls in the Lists toolbar.</small></span>
+              <input data-setting="groupLists" type="checkbox" aria-label="Enable grouping" disabled>
+            </label>
+            <label class="tool-setting">
+              <span><strong>Enable sorting</strong><small>Show sort controls in the Lists toolbar.</small></span>
+              <input data-setting="sortLists" type="checkbox" aria-label="Enable sorting" disabled>
+            </label>
+            <label class="tool-setting">
+              <span><strong>Enable labels</strong><small>Show text in brackets or parentheses as labels beside list names.</small></span>
+              <input data-setting="showListLabels" type="checkbox" aria-label="Enable labels" disabled>
+            </label>
+          </section>
+          <section class="settings-card" aria-labelledby="list-config-title">
+            <h2 id="list-config-title">Config</h2>
+            <fieldset class="gmlm-prefix-setting" data-prefix-setting="titlePrefixSeparators" aria-describedby="title-prefix-help" disabled>
+              <legend>Title prefix separators</legend>
+              <div class="gmlm-prefix-row"><button type="button" aria-label="Add title prefix separator">+</button></div>
+              <small class="prefix-help" id="title-prefix-help">Up to 3 characters per box. Clear a box to remove it. Enter or leave the box to save.</small>
+            </fieldset>
+          </section>
+        </div>
         <section class="settings-card" id="list-defaults" aria-labelledby="list-defaults-title">
           <h2 id="list-defaults-title">Defaults</h2>
           <p>Search, Group, and Sort defaults apply the first time you open Lists in a tab. Changes save automatically.</p>
-          <p>To show these tools in Google Maps, turn them on in List management.</p>
+          <p>To show these tools in Google Maps, turn them on under List management → Features.</p>
           <fieldset id="gmlm-default-fields" disabled>
             <div class="gmlm-default-setting">
               <label class="gmlm-default-heading" for="gmlm-default-search">Search</label>
