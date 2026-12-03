@@ -70,12 +70,17 @@ function updateListSearch(lists, toolbar) {
     searchPanel = undefined;
     if (!searchEnabled || !toolbar) return;
   }
-  if (searchBox?.isConnected) return;
+  const count = lists.counts.size;
+  const placeholder = `Search ${count} ${count === 1 ? 'list' : 'lists'}`;
+  if (searchBox?.isConnected) {
+    searchBox.firstElementChild.placeholder = placeholder;
+    return;
+  }
   searchBox = document.createElement('div');
   searchBox.className = 'gmlm-list-search';
   const input = document.createElement('input');
   input.type = 'search';
-  input.placeholder = 'Search list titles';
+  input.placeholder = placeholder;
   input.setAttribute('aria-label', 'Search list titles');
   input.value = typeof listViewState.search === 'string' ? listViewState.search : '';
   input.addEventListener('input', () => {

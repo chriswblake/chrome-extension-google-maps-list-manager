@@ -15,7 +15,7 @@ Search, Group, Sort, and list labels affect only **Lists**. You can still create
 
 1. Turn on **Search list titles** in the [toolbar popup](settings-panel.md) or [Options](settings-page.md).
 2. In Google Maps, open **Saved > Lists**.
-3. Type part of a title in the **Search list titles** box.
+3. Type part of a title in the search box. Its placeholder shows how many lists are loaded.
 4. Clear the box to show all lists again.
 
 ## Add labels
