@@ -1,4 +1,45 @@
-importScripts('list-view-defaults.js');
+importScripts('list-view-defaults.js', 'extension-icons.js');
+
+const extensionIconThemePage = 'extension-icon-theme.html';
+let pendingExtensionIconUpdate = Promise.resolve();
+
+function updateExtensionIcon() {
+  pendingExtensionIconUpdate = pendingExtensionIconUpdate.then(async () => {
+    const url = chrome.runtime.getURL(extensionIconThemePage);
+    const contexts = await clients.matchAll({ includeUncontrolled: true });
+    if (!contexts.some(context => context.url === url)) {
+      await chrome.offscreen.createDocument({
+        url: extensionIconThemePage,
+        reasons: ['MATCH_MEDIA'],
+        justification: 'Keep the toolbar icon in sync with the system appearance.'
+      });
+    }
+
+    const dark = await chrome.runtime.sendMessage({ type: 'read-extension-icon-theme' });
+    const theme = dark === true ? 'dark' : 'light';
+    const { design, palette } = readExtensionIcon(await chrome.storage.local.get([
+      extensionIconDesignKey, extensionIconPaletteKey
+    ]));
+    await chrome.action.setIcon({ path: {
+      16: extensionIconPath(design, palette, theme, 16),
+      32: extensionIconPath(design, palette, theme, 32)
+    } });
+  }).catch(error => console.warn('Could not update the extension icon.', error));
+}
+
+chrome.runtime.onInstalled.addListener(updateExtensionIcon);
+chrome.runtime.onStartup.addListener(updateExtensionIcon);
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && (extensionIconDesignKey in changes || extensionIconPaletteKey in changes)) {
+    updateExtensionIcon();
+  }
+});
+chrome.runtime.onMessage.addListener((message, sender) => {
+  if (message?.type === 'extension-icon-theme-changed' &&
+      sender.url === chrome.runtime.getURL(extensionIconThemePage)) {
+    updateExtensionIcon();
+  }
+});
 
 chrome.runtime.onInstalled.addListener(async () => {
   try {
