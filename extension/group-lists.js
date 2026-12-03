@@ -120,7 +120,7 @@ function labelPrefixGroups(title, separators) {
   return groups;
 }
 
-function groupListRows(rows, direction, sortRules) {
+function groupListRows(rows, direction, sortRules, labelSeparators) {
   const groups = new Map();
   for (const row of rows) {
     for (const [name, variant] of row.variants) {
@@ -131,7 +131,7 @@ function groupListRows(rows, direction, sortRules) {
   return Array.from(groups).sort(([left], [right]) => {
     if (!left || !right) return Number(!left) - Number(!right);
     return sortCollator.compare(left, right) * (direction === 'desc' ? -1 : 1);
-  }).map(([name, members]) => [name, sortListRows(members, sortRules)]);
+  }).map(([name, members]) => [name, sortListRows(members, sortRules, labelSeparators)]);
 }
 
 function renderListGroups(groups, mode) {

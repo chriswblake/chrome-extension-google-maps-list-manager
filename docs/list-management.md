@@ -45,14 +45,14 @@ Grouping organizes lists into collapsible sections. **Group lists** is off by de
 
 ## Sort lists
 
-Sort by title, recency, or label without changing your saved lists. Sorting works with Search and is off by default.
+Sort by title, recency, or label value without changing your saved lists. Sorting works with Search and is off by default.
 
 - **Recency** uses the order Google Maps provides, not a separate timestamp. **Desc** keeps that order; **Asc** reverses it. Within a group it uses that group's original list order.
-- **Label** uses the first bracketed label. Lists without a label sort last for that rule.
+- **Label Value** uses the first bracketed label, ignoring its optional prefix according to the configured label separators. Lists without a label sort last for that rule.
 - Rules run from top to bottom. If grouping is on, rules apply within each group.
 - Each sort field can be used once, even with a different direction. To reuse a field, change or remove its existing rule.
 
 1. Turn on **Sort lists** in the [toolbar popup](settings-panel.md) or [Options](settings-page.md).
-2. In **Saved > Lists**, open **Sort**. Select **+** to add a rule, choose **Title**, **Recency**, or **Label**, then choose ascending or descending.
-3. Use **+** beside the last rule's trash icon to add a tie-breaker. For example, sort by label ascending, then by title descending.
+2. In **Saved > Lists**, open **Sort**. Select **+** to add a rule, choose **Title**, **Recency**, or **Label Value**, then choose ascending or descending.
+3. Use **+** beside the last rule's trash icon to add a tie-breaker. For example, sort by label value ascending, then by title descending.
 4. Select a rule's trash icon to remove it. Remove all rules to restore the original order; **+** stays available.

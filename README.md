@@ -19,10 +19,10 @@ The **Lists** toolbar puts Search beside **New list**, with Group and Sort side 
   - by label prefix, asc/desc
   - Sorting applies within a single group.
 
-- [x]  Sort lists - Apply 1 or more layers of sorting. Example: `by label (asc) then alphabetically (desc)`
+- [x]  Sort lists - Apply 1 or more layers of sorting. Example: `by label value (asc) then alphabetically (desc)`
   - Alphabetically, asc/desc
   - By Recency (Google Maps list order), asc/desc
-  - By Label, asc/desc
+  - By Label Value, asc/desc
 
 ## Docs
 

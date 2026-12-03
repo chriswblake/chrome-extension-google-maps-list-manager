@@ -4,7 +4,10 @@ const { test } = require('node:test');
 const { runInNewContext } = require('node:vm');
 
 const sortScript = readFileSync(`${__dirname}/../extension/sort-lists.js`, 'utf8');
-const { sortListRows, sortOverlayRows } = runInNewContext(`${sortScript}\n({ sortListRows, sortOverlayRows });`);
+const labelScript = readFileSync(`${__dirname}/../extension/label-rules.js`, 'utf8');
+const { sortListRows, sortOverlayRows, parsePrefixSeparators } = runInNewContext(
+  `${labelScript}\n${sortScript}\n({ sortListRows, sortOverlayRows, parsePrefixSeparators });`
+);
 
 test('recency follows the original list order across native containers', () => {
   // Description: Desc keeps Maps order; Asc reverses it instead of sorting by title.
@@ -39,4 +42,22 @@ test('recency breaks title ties without overriding the preceding rule', () => {
 
   // Assert
   deepStrictEqual(Array.from(sorted), [second, third, first]);
+});
+
+test('label value ignores the optional prefix and uses the first label', () => {
+  // Description: Configured separators split a label even when list label styling is off.
+  // Arrange
+  const apple = { title: 'Zoo [z > Apple][Aardvark]' };
+  const berries = { title: 'Park [Berries]' };
+  const cherry = { title: 'Arena [a > Cherry]' };
+  const none = { title: 'No label' };
+  const rows = [none, cherry, berries, apple];
+  const rules = [['label', 'asc']];
+  const separators = parsePrefixSeparators('>');
+
+  // Act
+  const sorted = sortListRows(rows, rules, separators);
+
+  // Assert
+  deepStrictEqual(Array.from(sorted), [apple, berries, cherry, none]);
 });

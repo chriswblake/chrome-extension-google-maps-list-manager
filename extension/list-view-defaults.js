@@ -1,4 +1,4 @@
-const sortFields = { title: 'Title', recency: 'Recency', label: 'Label' };
+const sortFields = { title: 'Title', recency: 'Recency', label: 'Label Value' };
 const listViewDefaultValues = { search: '', group: ['none', 'asc'], sort: [] };
 const listViewDefaultKey = field => `list-view-default:${field}`;
 const listViewDefaultKeys = Object.keys(listViewDefaultValues).map(listViewDefaultKey);

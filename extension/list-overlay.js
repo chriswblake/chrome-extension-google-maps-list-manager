@@ -334,8 +334,8 @@ function updateListOverlay(lists) {
     }
   }
   const children = field === 'none' ?
-    sortOverlayRows(matches, sortRules).map(row => row.variants.get('').clone) :
-    renderListGroups(groupListRows(matches, direction, sortRules), field);
+    sortOverlayRows(matches, sortRules, labelStyles.separators).map(row => row.variants.get('').clone) :
+    renderListGroups(groupListRows(matches, direction, sortRules, labelStyles.separators), field);
   replaceListChildren(results, children);
   if (searchBox) {
     const status = searchBox.lastElementChild;

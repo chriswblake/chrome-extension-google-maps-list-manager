@@ -139,10 +139,11 @@ function createListSort(toolbar) {
   return box;
 }
 
-function listSortKeys(title) {
+function listSortKeys(title, labelSeparators) {
+  const label = title.match(/\[([^[\]]+)\]/)?.[1].trim() ?? '';
   return {
     title,
-    label: title.match(/\[([^\]]*)\]/)?.[1].trim() ?? ''
+    label: label ? withoutLabelPrefix(label, labelSeparators) : ''
   };
 }
 
@@ -160,9 +161,9 @@ function updateListSort(lists, toolbar) {
   matchListToolStyle(sortBox, lists.newList);
 }
 
-function sortListRows(rows, rules) {
+function sortListRows(rows, rules, labelSeparators = parsePrefixSeparators()) {
   if (!rules.length) return rows;
-  return rows.map((row, index) => ({ row, index, keys: listSortKeys(row.title) })).sort((a, b) => {
+  return rows.map((row, index) => ({ row, index, keys: listSortKeys(row.title, labelSeparators) })).sort((a, b) => {
     for (const [field, direction] of rules) {
       if (field === 'recency') return direction === 'desc' ? a.index - b.index : b.index - a.index;
       const left = a.keys[field];
@@ -175,13 +176,13 @@ function sortListRows(rows, rules) {
   }).map(entry => entry.row);
 }
 
-function sortOverlayRows(rows, rules) {
+function sortOverlayRows(rows, rules, labelSeparators) {
   if (!rules.length) return rows;
-  if (rules[0][0] === 'recency') return sortListRows(rows, rules);
+  if (rules[0][0] === 'recency') return sortListRows(rows, rules, labelSeparators);
   const groups = new Map();
   for (const row of rows) {
     if (!groups.has(row.group)) groups.set(row.group, []);
     groups.get(row.group).push(row);
   }
-  return Array.from(groups.values()).flatMap(group => sortListRows(group, rules));
+  return Array.from(groups.values()).flatMap(group => sortListRows(group, rules, labelSeparators));
 }
