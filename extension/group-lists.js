@@ -49,7 +49,7 @@ function updateListGroup(lists, toolbar) {
       void saveListViewState('group', [field.value, direction.value]);
       scheduleCount();
     });
-    groupBox.append(summary, field, direction);
+    groupBox.append(summary, decorateListToolSelect(field), decorateListToolSelect(direction));
     toolbar.insertBefore(groupBox, sortBox ?? null);
   }
   matchListToolStyle(groupBox, lists.newList);

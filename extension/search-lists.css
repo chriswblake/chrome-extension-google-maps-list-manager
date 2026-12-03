@@ -99,13 +99,59 @@
   outline-offset: 2px;
 }
 
-.gmlm-list-group-controls select {
+.gmlm-list-group-controls .gmlm-list-select {
   margin: 8px 4px 0 0;
+}
+
+.gmlm-list-select {
+  position: relative;
+  display: inline-flex;
   max-inline-size: 100%;
 }
 
-.gmlm-list-group-controls select:disabled {
+.gmlm-list-select select {
+  appearance: none;
+  font-size: .8125em;
+  min-block-size: 32px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding-inline: 28px 24px;
+  border-color: transparent;
+  border-radius: 8px;
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
+  text-overflow: ellipsis;
+}
+
+.gmlm-list-select select:hover:not(:disabled) {
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.gmlm-list-select :is(svg, .gmlm-list-select-arrow) {
+  position: absolute;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.gmlm-list-select svg {
+  inset-inline-start: 8px;
+  inline-size: 16px;
+  block-size: 16px;
+  fill: currentColor;
+}
+
+.gmlm-list-select-arrow {
+  inset-inline-end: 8px;
+  border-inline: 4px solid transparent;
+  border-block-start: 4px solid currentColor;
+}
+
+.gmlm-list-select select:disabled,
+.gmlm-list-select select:disabled ~ * {
   opacity: .6;
+}
+
+.gmlm-list-select select:disabled {
   cursor: default;
 }
 
@@ -139,12 +185,9 @@
     gap: 8px;
   }
 
-  .gmlm-list-group-controls select,
+  .gmlm-list-group-controls .gmlm-list-select,
   .gmlm-list-sort li > * {
     margin: 0;
-  }
-
-  .gmlm-list-tool select {
     min-inline-size: 0;
   }
 
