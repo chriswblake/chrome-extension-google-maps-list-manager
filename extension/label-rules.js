@@ -28,8 +28,9 @@ function readLabelStyleRules(value) {
     icon: typeof rule.icon === 'string' && /^[a-z0-9_]+$/.test(rule.icon) ? rule.icon : 'none',
     iconPath: typeof rule.iconPath === 'string' && /^M[MQCLHVSZmlhvcsqz0-9 .,-]+$/.test(rule.iconPath) ? rule.iconPath : '',
     emoji: typeof rule.emoji === 'string' && rule.emoji.length <= 32 ? rule.emoji.trim() : '',
-    hideText: rule.hideText === true,
-    hidePrefix: typeof rule.hidePrefix === 'boolean' ? rule.hidePrefix : /^[^:*]+:\*$/.test(rule.pattern.trim())
+    showText: typeof rule.showText === 'boolean' ? rule.showText : rule.hideText !== true,
+    showPrefix: typeof rule.showPrefix === 'boolean' ? rule.showPrefix :
+      (typeof rule.hidePrefix === 'boolean' ? !rule.hidePrefix : !/^[^:*]+:\*$/.test(rule.pattern.trim()))
   }));
 }
 
@@ -107,6 +108,19 @@ function withoutLabelPrefix(label, separators) {
   return separator?.[0] > 0 ? label.slice(separator[0] + separator[1]).trim() || label : label;
 }
 
+function labelPreviewSample({ pattern, matches }, separators) {
+  const examples = ['food', 'food/noodles', 'c:okinawa', 'city:tokyo'].filter(matches);
+  const parts = pattern.split('*');
+  const fallback = parts.join('example');
+  const separator = separators[0];
+  const [start, ...rest] = parts;
+  const end = rest.join('example');
+  const stems = start ? [start] : ['prefix', 'sample'];
+  const generated = rest.length ? stems.map(stem => `${stem}${separator}${start ? `example${end}` : end || 'example'}`) : [];
+  return [...examples, fallback, ...generated].find(sample => withoutLabelPrefix(sample, separators) !== sample) ??
+    examples[0] ?? fallback;
+}
+
 function labelInk(color) {
   const [red, green, blue] = color.slice(1).match(/../g).map(hex => {
     const channel = parseInt(hex, 16) / 255;
@@ -127,14 +141,14 @@ function makeListLabel(label, { rules, separators }, groupValue) {
     element.style.setProperty('--gmlm-label-ink', labelInk(rule.color));
   }
   if (icon) element.append(icon);
-  if (rule?.hideText && icon) {
+  if (rule?.showText === false && icon) {
     element.append(Object.assign(document.createElement('span'), {
       className: 'gmlm-label-screen-reader',
       textContent: label
     }));
     element.title = label;
   } else {
-    element.append(groupValue ?? (rule?.hidePrefix ? withoutLabelPrefix(label, separators) : label));
+    element.append(groupValue ?? (rule?.showPrefix === false ? withoutLabelPrefix(label, separators) : label));
   }
   return element;
 }

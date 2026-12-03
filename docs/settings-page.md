@@ -19,9 +19,9 @@ Label style rules match the full label text, without brackets or parentheses, ev
 
 1. In the [toolbar popup](settings-panel.md) or **Options**, turn on **Enable labels** under **List management → Features**, then open **Label styling**.
 2. Select **Add rule** and enter a pattern, such as `city:*`.
-3. Choose a **Background color**. Open **Icon**, then search or browse **Material Symbols** or **Emoji**. To clear an icon, empty the search and select **None**. Turn on **Hide prefix** to keep only the label value, or **Hide text** to show only the icon.
-4. Drag a rule by its handle to reorder it. Put specific rules above broader ones. You can also use **Move up** or **Move down** in **Rule actions**.
-5. Check the **Preview** in each rule's row to see how that rule styles a label.
+3. Choose a **Background color**. Open **Icon**, then search or browse **Material Symbols** or **Emoji**. To clear an icon, empty the search and select **None**. Turn off **Show prefix** to keep only the label value, or turn off **Show Value** for an icon-only label.
+4. Drag a rule by its handle to reorder it. Put specific rules above broader ones. Select the trash icon to delete a rule.
+5. Check the **Preview** in each rule's row. When the pattern allows it, the preview uses a matching example with a configured prefix separator. For example, `usa*` can preview `usa:example`. Long previews wrap so the full label stays visible.
 
 Emoji appearance depends on the device's emoji fonts.
 
@@ -33,4 +33,4 @@ Label prefixes use `:` and `/` by default. These separators apply inside labels,
 
 1. In **List management → Config → Label prefix separators**, enter one separator per box, up to three characters. Select **+** to add a box.
 2. Clear a box to remove that separator. Press Enter or leave the box to save. If you clear every separator, `:` and `/` are restored.
-3. In **Label styling**, turn on **Hide prefix** for the rules that should show only the value. Check the preview.
+3. In **Label styling**, turn off **Show prefix** for the rules that should show only the value. Check the preview.

@@ -9,7 +9,6 @@
   --border: #d7e1e9;
   --active: #d7eff3;
   --accent: #006471;
-  --preview: #eff4f6;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -21,7 +20,6 @@
     --border: #53636e;
     --active: #254750;
     --accent: #a4edf4;
-    --preview: #2a3840;
   }
 }
 
@@ -66,11 +64,11 @@ nav button[aria-pressed="true"] { font-weight: 700; }
 
 .label-rules { width: calc(100% + 8px); margin-inline: -4px; table-layout: fixed; border-spacing: 4px 6px; }
 .label-rules th { color: var(--secondary); font-size: 12px; text-align: start; font-weight: 400; }
-.label-rules th:nth-child(1) { width: 24%; }
-.label-rules th:nth-child(2) { width: 19%; }
-.label-rules th:nth-child(3) { width: 20%; }
-.label-rules .rule-option { width: 66px; text-align: center; }
-.label-rules th:last-child { width: 28px; }
+.label-rules th:nth-child(1) { width: 20%; }
+.label-rules th:nth-child(2) { width: 16%; }
+.label-rules th:nth-child(3) { width: 18%; }
+.label-rules .rule-option { width: 52px; text-align: center; }
+.label-rules th:last-child { width: 32px; }
 .label-rules td { padding: 0; }
 .gmlm-prefix-setting { min-width: 0; margin: 12px 0 0; padding: 0; border: 0; }
 .gmlm-prefix-setting legend { padding: 0; }
@@ -141,27 +139,21 @@ nav button[aria-pressed="true"] { font-weight: 700; }
 .choose-icon::after { content: "\25be"; margin-inline-start: auto; }
 .choose-icon svg { flex: none; width: 16px; height: 16px; }
 
-.rule-actions { position: relative; }
-.rule-actions summary { list-style: none; padding: 3px; border-radius: 6px; text-align: center; cursor: pointer; }
-.rule-actions summary::-webkit-details-marker { display: none; }
-.rule-actions summary:hover { background: var(--preview); }
-.rule-actions div {
-  position: absolute; z-index: 1; inset-inline-end: 0; min-width: 108px; padding: 4px;
-  border: 1px solid var(--border); border-radius: 6px; background: var(--surface);
-}
-.rule-actions button { width: 100%; text-align: start; }
-.rule-actions button, #add-label-rule, #more-icons, .picker-header button, #gmlm-default-fields button {
+.gmlm-remove-label-rule, #add-label-rule, #more-icons, .picker-header button, #gmlm-default-fields button {
   padding: 5px 8px; border: 0; border-radius: 6px; color: var(--accent); background: transparent;
 }
-:is(.rule-actions button, #add-label-rule, #more-icons, .picker-header button, #gmlm-default-fields button):hover { background: var(--active); }
-#gmlm-default-fields :is(.gmlm-add-default-rule, .gmlm-remove-default-rule):not([hidden]) {
+:is(.gmlm-remove-label-rule, #add-label-rule, #more-icons, .picker-header button, #gmlm-default-fields button):hover { background: var(--active); }
+#add-label-rule {
+  min-height: 32px; padding-inline: 12px; border: 1px solid var(--accent); font-size: 12px; font-weight: 600;
+}
+#gmlm-default-fields :is(.gmlm-add-default-rule, .gmlm-remove-default-rule):not([hidden]), .gmlm-remove-label-rule {
   display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
   border: 1px solid var(--border);
 }
 .gmlm-add-default-rule { font-size: 18px; }
-.gmlm-remove-default-rule svg { width: 16px; height: 16px; fill: currentColor; }
-.rule-preview .gmlm-list-label { max-inline-size: 100%; }
-.rule-preview-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+:is(.gmlm-remove-default-rule, .gmlm-remove-label-rule) svg { width: 16px; height: 16px; fill: currentColor; }
+.rule-preview .gmlm-list-label { max-inline-size: 100%; flex-wrap: wrap; }
+.rule-preview-text { min-inline-size: 0; }
 
 #icon-picker {
   width: min(580px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 16px;
@@ -210,11 +202,10 @@ body.toolbar-popup { width: 720px; }
   .gmlm-default-heading { padding-top: 0; }
   .label-rules { font-size: 12px; border-spacing: 2px 6px; }
   .label-rules th { font-size: 11px; }
-  .label-rules th:nth-child(1) { width: 22%; }
+  .label-rules th:nth-child(1) { width: 16%; }
   .label-rules th:nth-child(2) { width: 38px; overflow-wrap: anywhere; }
-  .label-rules th:nth-child(3) { width: 29%; }
+  .label-rules th:nth-child(3) { width: 16%; }
   .label-rules .rule-option { width: 32px; }
-  .label-rules th:last-child { width: 18px; }
   .label-color, .choose-icon { gap: 3px; padding-inline: 4px; }
   .label-color { justify-content: center; }
   .label-color span { display: none; }

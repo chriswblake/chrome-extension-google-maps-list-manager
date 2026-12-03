@@ -221,8 +221,8 @@ function appendLabelRule(rule) {
   const color = row.querySelector('[name="color"]');
   color.value = rule.color;
   color.nextElementSibling.textContent = color.value;
-  row.querySelector('[name="hideText"]').checked = rule.hideText;
-  row.querySelector('[name="hidePrefix"]').checked = rule.hidePrefix;
+  row.querySelector('[name="showText"]').checked = rule.showText;
+  row.querySelector('[name="showPrefix"]').checked = rule.showPrefix;
   const symbol = legacyLabelIcons[rule.icon]?.[0] ?? rule.icon;
   const icon = Object.hasOwn(standardEmoji, rule.emoji) ? rule.emoji :
     (Object.hasOwn(materialSymbolNames, symbol) ? symbol : 'none');
@@ -232,10 +232,8 @@ function appendLabelRule(rule) {
 }
 
 function updateLabelRuleOrder() {
-  Array.from(labelRuleList.children).forEach((row, index, rules) => {
+  Array.from(labelRuleList.children).forEach((row, index) => {
     row.setAttribute('aria-label', `Rule ${index + 1}`);
-    row.querySelector('[data-action="up"]').disabled = index === 0;
-    row.querySelector('[data-action="down"]').disabled = index === rules.length - 1;
   });
 }
 
@@ -264,26 +262,17 @@ function readLabelRules() {
       icon,
       iconPath: materialSymbolPath(icon),
       emoji,
-      hideText: row.querySelector('[name="hideText"]').checked,
-      hidePrefix: row.querySelector('[name="hidePrefix"]').checked
+      showText: row.querySelector('[name="showText"]').checked,
+      showPrefix: row.querySelector('[name="showPrefix"]').checked
     };
   });
 }
 
 function renderLabelPreviews(rules) {
-  const examples = ['food', 'food/noodles', 'c:okinawa', 'city:tokyo'];
   rules.forEach((rule, index) => {
     const styles = compileLabelStyles([{ ...rule, pattern: rule.pattern.trim() || 'Example' }], labelPrefixSeparators);
-    const [style] = styles.rules;
     const preview = labelRuleList.children[index].querySelector('.rule-preview');
-    const samples = examples.filter(style.matches);
-    if (!samples.length) {
-      samples.push(style.pattern.replaceAll('*', 'example'));
-      const [start, ...rest] = style.pattern.split('*');
-      if (rest.length) samples.push(`${start || 'prefix'}${styles.separators[0]}example${rest.join('example')}`);
-    }
-    const prefixed = rule.hidePrefix && samples.find(sample => withoutLabelPrefix(sample, styles.separators) !== sample);
-    const label = prefixed || samples[0];
+    const label = labelPreviewSample(styles.rules[0], styles.separators);
     const element = makeListLabel(label, styles);
     if (element.lastChild.nodeType === Node.TEXT_NODE) {
       const text = document.createElement('span');
@@ -406,7 +395,7 @@ iconPicker.addEventListener('close', () => {
 });
 
 addLabelRule.addEventListener('click', () => {
-  const pattern = appendLabelRule({ pattern: '', color: defaultLabelColor, icon: 'none', hideText: false, hidePrefix: false });
+  const pattern = appendLabelRule({ pattern: '', color: defaultLabelColor, icon: 'none', showText: true, showPrefix: true });
   updateLabelRuleOrder();
   pattern.focus();
   void saveLabelRules();
@@ -472,38 +461,14 @@ labelRuleList.addEventListener('click', event => {
     iconPicker.scrollTop = 0;
     return;
   }
-  const button = event.target.closest('[data-action]');
+  const button = event.target.closest('.gmlm-remove-label-rule');
   if (!button) return;
-  const menu = button.closest('details');
   const row = button.closest('tr');
-  const { action } = button.dataset;
-  menu.open = false;
-  if (action === 'remove') {
-    const next = row.nextElementSibling ?? row.previousElementSibling;
-    row.remove();
-    (next?.querySelector('[name="pattern"]') ?? addLabelRule).focus();
-  } else {
-    if (action === 'up' && row.previousElementSibling) row.previousElementSibling.before(row);
-    if (action === 'down' && row.nextElementSibling) row.nextElementSibling.after(row);
-  }
+  const next = row.nextElementSibling ?? row.previousElementSibling;
+  row.remove();
+  (next?.querySelector('[name="pattern"]') ?? addLabelRule).focus();
   updateLabelRuleOrder();
-  if (action !== 'remove') {
-    menu.querySelector('summary').focus();
-  }
   void saveLabelRules();
-});
-
-document.addEventListener('click', event => {
-  for (const menu of labelRuleList.querySelectorAll('details[open]')) {
-    if (!menu.contains(event.target)) menu.open = false;
-  }
-});
-labelRuleList.addEventListener('keydown', event => {
-  if (event.key !== 'Escape') return;
-  const menu = event.target.closest('details[open]');
-  if (!menu) return;
-  menu.open = false;
-  menu.querySelector('summary').focus();
 });
 
 void sizeToolbarPopup();

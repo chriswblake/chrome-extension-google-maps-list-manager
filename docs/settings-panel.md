@@ -2,7 +2,7 @@
 
 ## Change settings from the toolbar
 
-The toolbar popup provides the same controls as the [settings page](settings-page.md).
+The toolbar popup provides the same controls as the [settings page](settings-page.md), including the full label rules table with inline previews.
 
 1. Click the extension icon in the Chrome toolbar. If it isn't pinned, open Chrome's **Extensions** menu and select the extension.
 2. Settings opens on **Defaults**. Under **List management**, use **Features** to turn tools on or off and **Config** to set title and label prefix separators.
