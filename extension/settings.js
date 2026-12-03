@@ -82,6 +82,7 @@ function saveSortDefaults() {
 function appendDefaultSortRule([field, direction]) {
   const row = defaultSortTemplate.content.firstElementChild.cloneNode(true);
   const [sortBy, sortDirection] = row.querySelectorAll('select');
+  for (const [value, text] of Object.entries(sortFields)) sortBy.add(new Option(text, value));
   sortBy.value = field;
   sortDirection.value = direction;
   defaultSort.append(row);

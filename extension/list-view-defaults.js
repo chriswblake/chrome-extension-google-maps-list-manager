@@ -1,4 +1,4 @@
-const sortFields = { title: 'Title', prefix: 'Prefix', label: 'Label' };
+const sortFields = { title: 'Title', label: 'Label' };
 const listViewDefaultValues = { search: '', group: ['none', 'asc'], sort: [] };
 const listViewDefaultKey = field => `list-view-default:${field}`;
 const listViewDefaultKeys = Object.keys(listViewDefaultValues).map(listViewDefaultKey);
@@ -39,7 +39,7 @@ const listViewDefaultFields = {
 function readListViewDefaults(settings) {
   return Object.fromEntries(Object.entries(listViewDefaultValues).map(([field, fallback]) => {
     const value = settings[listViewDefaultKey(field)];
-    if (!listViewDefaultFields[field](value)) return [field, fallback];
-    return [field, field === 'sort' ? uniqueSortRules(value) : value];
+    if (field === 'sort') return [field, uniqueSortRules(value)];
+    return [field, listViewDefaultFields[field](value) ? value : fallback];
   }));
 }
