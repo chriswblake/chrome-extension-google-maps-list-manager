@@ -74,6 +74,14 @@
   transform: rotate(45deg);
 }
 
+.gmlm-list-tool[open] > summary {
+  border-color: currentColor;
+  background-color: #b6e8ef;
+  color: #004952;
+  background-color: light-dark(#b6e8ef, #254750);
+  color: light-dark(#004952, #a4edf4);
+}
+
 .gmlm-list-tool[open] > summary::after {
   transform: rotate(225deg);
 }
