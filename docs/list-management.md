@@ -51,8 +51,8 @@ Sort by title, prefix, or label without changing your saved lists. Sorting works
 - Rules run from top to bottom. If grouping is on, rules apply within each group.
 
 1. Turn on **Sort lists** in the [toolbar popup](settings-panel.md) or [Options](settings-page.md).
-2. In **Saved > Lists**, open **Sort**. Add a rule and choose **Title**, **Prefix**, or **Label**, then choose ascending or descending.
-3. Add another rule to break ties. For example, sort by prefix ascending, then by title descending.
-4. Remove all rules to restore the original order.
+2. In **Saved > Lists**, open **Sort**. Select **+** to add a rule, choose **Title**, **Prefix**, or **Label**, then choose ascending or descending.
+3. Use **+** beside the last rule's trash icon to add a tie-breaker. For example, sort by prefix ascending, then by title descending.
+4. Select a rule's trash icon to remove it. Remove all rules to restore the original order; **+** stays available.
 
 ![Sorting by prefix ascending and title descending](images/sort-lists.png)

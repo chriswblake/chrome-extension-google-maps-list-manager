@@ -38,7 +38,7 @@ function updateListGroup(lists, toolbar) {
     const summary = document.createElement('summary');
     summary.textContent = 'Group';
     const field = listToolSelect('Group by', { none: 'None', prefix: 'Title Prefix', label: 'Label Prefix' });
-    const direction = listToolSelect('Group direction', { asc: 'Ascending', desc: 'Descending' });
+    const direction = listToolSelect('Group direction', { asc: 'Asc', desc: 'Desc' });
     const [savedField, savedDirection] = listViewState.group ?? [];
     if (['prefix', 'label'].includes(savedField)) field.value = savedField;
     if (savedDirection === 'desc') direction.value = savedDirection;

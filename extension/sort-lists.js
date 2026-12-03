@@ -37,18 +37,22 @@ function listToolSelect(label, options) {
   return select;
 }
 
-function decorateListToolSelect(select) {
-  const control = document.createElement('span');
-  control.className = 'gmlm-list-select';
+function listToolIcon(shape) {
   const svgNamespace = 'http://www.w3.org/2000/svg';
   const icon = document.createElementNS(svgNamespace, 'svg');
   icon.setAttribute('viewBox', '0 0 24 24');
   icon.setAttribute('aria-hidden', 'true');
   const path = document.createElementNS(svgNamespace, 'path');
-  const updateIcon = () => path.setAttribute('d', listToolIcons[select.value]);
-  updateIcon();
-  select.addEventListener('change', updateIcon);
+  path.setAttribute('d', shape);
   icon.append(path);
+  return icon;
+}
+
+function decorateListToolSelect(select) {
+  const control = document.createElement('span');
+  control.className = 'gmlm-list-select';
+  const icon = listToolIcon(listToolIcons[select.value]);
+  select.addEventListener('change', () => icon.firstElementChild.setAttribute('d', listToolIcons[select.value]));
   const arrow = document.createElement('span');
   arrow.className = 'gmlm-list-select-arrow';
   arrow.setAttribute('aria-hidden', 'true');
@@ -87,32 +91,39 @@ function createListSort(toolbar) {
   summary.textContent = 'Sort';
   const rules = document.createElement('ol');
   const add = document.createElement('button');
-  const updateSummary = () => {
+  const updateSortControls = () => {
     const count = rules.childElementCount;
     summary.textContent = count ? `Sort (${count})` : 'Sort';
+    const addRow = rules.lastElementChild ?? box;
+    if (add.parentElement !== addRow) addRow.append(add);
   };
   const rulesChanged = () => {
-    updateSummary();
+    updateSortControls();
     void saveListViewState('sort', readSortRules(box));
     scheduleCount();
   };
   add.type = 'button';
-  add.textContent = '+ Add rule';
+  add.className = 'gmlm-add-sort-rule';
+  add.textContent = '+';
+  add.setAttribute('aria-label', 'Add sort rule');
+  add.title = 'Add sort rule';
   const appendRule = (sortBy, order) => {
     const rule = document.createElement('li');
     const field = listToolSelect('Sort by', sortFields);
-    const direction = listToolSelect('Sort direction', { asc: 'Ascending', desc: 'Descending' });
+    const direction = listToolSelect('Sort direction', { asc: 'Asc', desc: 'Desc' });
     field.value = sortBy;
     direction.value = order;
     rule.addEventListener('change', rulesChanged);
     const remove = document.createElement('button');
     remove.type = 'button';
-    remove.textContent = 'Remove';
+    remove.className = 'gmlm-remove-sort-rule';
+    remove.append(listToolIcon('M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zm2-10h8v10H8zm7-5-1-1h-4L9 4H4v2h16V4z'));
     remove.setAttribute('aria-label', 'Remove sort rule');
+    remove.title = 'Remove sort rule';
     remove.addEventListener('click', () => {
       rule.remove();
-      add.focus();
       rulesChanged();
+      add.focus();
     });
     rule.append(decorateListToolSelect(field), decorateListToolSelect(direction), remove);
     rules.append(rule);
@@ -129,8 +140,8 @@ function createListSort(toolbar) {
       if (Object.hasOwn(sortFields, field) && (order === 'asc' || order === 'desc')) appendRule(field, order);
     }
   }
-  updateSummary();
-  box.append(summary, rules, add);
+  box.append(summary, rules);
+  updateSortControls();
   toolbar.append(box);
   return box;
 }
