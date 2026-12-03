@@ -128,23 +128,3 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   })();
   return true;
 });
-
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  const tabId = sender.tab?.id;
-  const count = message?.count;
-  if (message?.type !== 'list-count' || tabId === undefined || sender.frameId !== 0 ||
-      (count !== null && (!Number.isSafeInteger(count) || count < 0))) {
-    return;
-  }
-
-  (async () => {
-    try {
-      await chrome.action.setBadgeText({ tabId, text: count === null ? '' : String(count) });
-      sendResponse(true);
-    } catch (error) {
-      console.warn('Could not update the list count badge.', error);
-      sendResponse(false);
-    }
-  })();
-  return true;
-});

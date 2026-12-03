@@ -36,4 +36,4 @@ List information is processed in the Maps tab. Toolbar icon preferences and othe
 
 | Version | Changes | Status |
 |---|---|---|
-| 0.1.0 | Adds customizable toolbar icons with automatic light and dark variants. | Draft |
+| 0.1.0 | Adds customizable toolbar icons with automatic light and dark variants and removes the list-count badge. | Draft |

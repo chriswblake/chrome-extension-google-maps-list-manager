@@ -102,3 +102,27 @@ test('a live appearance change updates the toolbar with settings closed', { time
   assert.equal(dark, true);
   assert(!warnings.some(message => message.includes('Could not update the extension icon')));
 });
+
+test('opening saved lists leaves the toolbar icon unbadged', async t => {
+  // Description: Check the real toolbar badge after list tools initialize on a Maps fixture.
+  // Arrange
+  const { context, worker } = await openExtension();
+  t.after(() => context.close());
+  const url = 'https://www.google.com/maps';
+  const page = await context.newPage();
+  const savedLists = '<main><button>New list</button><div>Weekend trips<p>Private · 2 places</p></div></main>';
+  await page.route(url, route => route.fulfill({ contentType: 'text/html', body: savedLists }));
+  await worker.evaluate(() => chrome.storage.local.set({ searchListTitles: true }));
+
+  // Act
+  await page.goto(url);
+  await page.locator('.gmlm-list-overlay').waitFor();
+  await page.bringToFront();
+  const badge = await worker.evaluate(async () => {
+    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    return chrome.action.getBadgeText({ tabId: tab.id });
+  });
+
+  // Assert
+  assert.equal(badge, '');
+});

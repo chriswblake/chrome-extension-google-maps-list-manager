@@ -89,12 +89,11 @@ function loadMoreLists(scroller, count) {
 }
 
 let framePending = false;
-let lastCount;
 
 function scheduleCount() {
   if (framePending) return;
   framePending = true;
-  requestAnimationFrame(async () => {
+  requestAnimationFrame(() => {
     framePending = false;
     const lists = readLists();
     if (lists && !listViewReady) void loadListViewState();
@@ -102,15 +101,6 @@ function scheduleCount() {
     const covered = listViewReady && updateListOverlay(lists);
     if (!lists || (!nativeMenu && (covered || (listViewReady && !hasListOverlayTools())))) {
       loadMoreLists(lists?.scroller ?? null, count);
-    }
-    if (count === lastCount) return;
-    lastCount = count;
-    try {
-      const updated = await chrome.runtime.sendMessage({ type: 'list-count', count });
-      if (!updated && lastCount === count) lastCount = undefined;
-    } catch (error) {
-      if (lastCount === count) lastCount = undefined;
-      console.debug('Could not send the list count. Refresh Maps after reloading the extension.', error);
     }
   });
 }
