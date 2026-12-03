@@ -20,6 +20,13 @@ After an edit, click **Reload** on the extension card, then refresh the Maps tab
 
 Run `node --test tests/extension-icons.browser.cjs` with `playwright-core` available to check icon settings in the unpacked extension. Set `CHROMIUM` to use a specific Chromium executable.
 
+## Pack and test a CRX manually
+
+1. Copy `extension/` to a working directory outside the repository. Open `chrome://extensions`, enable **Developer mode**, and click **Pack extension**.
+2. Select the copied `extension/` directory. Leave **Private key file** blank the first time, then click **Pack extension**. Chrome writes `extension.crx` and `extension.pem` next to the directory.
+3. Keep the `.pem` private and outside the repository. To pack an update with the same extension ID, increase `version` in the copied manifest and supply that `.pem` in **Private key file**.
+4. On Linux, try dragging `extension.crx` onto `chrome://extensions` and confirm the install if Chrome permits it. Developer mode does not override Chrome's [off-store installation restrictions](https://developer.chrome.com/docs/extensions/how-to/distribute/install-extensions). If the browser or device policy blocks it, including on standard Chrome for Windows and macOS, use **Load unpacked** as above. The Chrome Web Store uses its own signing key and extension ID.
+
 ## Export an icon as PNG
 
 Chrome loads the default icons from the manifest. Each design has its own SVG in `extension/icons/`. The toolbar and settings previews apply colors from the shared palette table on demand.
