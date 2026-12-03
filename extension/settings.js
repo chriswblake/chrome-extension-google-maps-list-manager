@@ -27,6 +27,7 @@ let iconLibrary;
 let draggedRule;
 let dropRule;
 let labelPrefixSeparators = defaultPrefixSeparators;
+let nextDefaultSortField;
 
 async function loadSetting() {
   try {
@@ -50,9 +51,11 @@ async function loadSetting() {
     addLabelRule.disabled = false;
     const { search, group, sort } = readListViewDefaults(settings);
     defaultSearch.value = search;
+    for (const [value, text] of Object.entries(groupFields)) defaultGroup.add(new Option(text, value));
     [defaultGroup.value, defaultGroupDirection.value] = group;
     defaultGroupDirection.disabled = defaultGroup.value === 'none';
     for (const rule of sort) appendDefaultSortRule(rule);
+    nextDefaultSortField = updateSortFieldOptions(defaultSort, addDefaultSortRule);
     defaultFields.disabled = false;
   } catch {
     errorMessage.textContent = 'Could not load settings.';
@@ -71,6 +74,7 @@ async function saveListDefault(field, value) {
 }
 
 function saveSortDefaults() {
+  nextDefaultSortField = updateSortFieldOptions(defaultSort, addDefaultSortRule);
   return saveListDefault('sort', Array.from(defaultSort.children, row =>
     Array.from(row.querySelectorAll('select'), select => select.value)
   ));
@@ -79,6 +83,7 @@ function saveSortDefaults() {
 function appendDefaultSortRule([field, direction]) {
   const row = defaultSortTemplate.content.firstElementChild.cloneNode(true);
   const [sortBy, sortDirection] = row.querySelectorAll('select');
+  for (const [value, text] of Object.entries(sortFields)) sortBy.add(new Option(text, value));
   sortBy.value = field;
   sortDirection.value = direction;
   defaultSort.append(row);
@@ -97,11 +102,11 @@ defaultSort.addEventListener('click', event => {
   const row = event.target.closest('button')?.closest('li');
   if (!row) return;
   row.remove();
-  addDefaultSortRule.focus();
   void saveSortDefaults();
+  addDefaultSortRule.focus();
 });
 addDefaultSortRule.addEventListener('click', () => {
-  appendDefaultSortRule(['title', 'asc']).focus();
+  appendDefaultSortRule([nextDefaultSortField, 'asc']).focus();
   void saveSortDefaults();
 });
 

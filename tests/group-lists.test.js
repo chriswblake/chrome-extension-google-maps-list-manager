@@ -6,13 +6,27 @@ const { runInNewContext } = require('node:vm');
 const sortScript = readFileSync(`${__dirname}/../extension/sort-lists.js`, 'utf8');
 const labelScript = readFileSync(`${__dirname}/../extension/label-rules.js`, 'utf8');
 const groupScript = readFileSync(`${__dirname}/../extension/group-lists.js`, 'utf8');
-const { titlePrefixGroup, labelPrefixGroups, groupListRows, parsePrefixSeparators } = runInNewContext(
-  `${sortScript}\n${labelScript}\n${groupScript}\n({ titlePrefixGroup, labelPrefixGroups, groupListRows, parsePrefixSeparators });`
+const { titlePrefixGroup, labelPrefixGroups, labelValueGroups, groupListRows, parsePrefixSeparators } = runInNewContext(
+  `${sortScript}\n${labelScript}\n${groupScript}\n({ titlePrefixGroup, labelPrefixGroups, labelValueGroups, groupListRows, parsePrefixSeparators });`
 );
 
 function displayWithoutRanges(title, ranges) {
   return ranges.slice().reverse().reduce((text, [start, end]) => text.slice(0, start) + text.slice(end), title);
 }
+
+test('label value grouping combines prefixed and plain labels with the same value', () => {
+  // Description: Use configured separators and create one membership per distinct value.
+  // Arrange
+  const title = 'Lunch [food > noodles][noodles][city > Kyoto][   ]';
+  const separators = parsePrefixSeparators('>');
+  const expected = ['noodles', 'Kyoto'];
+
+  // Act
+  const groups = labelValueGroups(title, separators);
+
+  // Assert
+  deepStrictEqual(Array.from(groups.keys()), expected);
+});
 
 test('prefix grouping leaves bracketed text and skips its separators', () => {
   // Description: A label before the real separator must survive prefix removal.

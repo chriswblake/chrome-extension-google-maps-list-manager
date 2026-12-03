@@ -10,8 +10,8 @@ test('preserves the saved search, grouping direction, and sort priority', () => 
   // Description: Read the values saved by the settings panel as the initial view.
   // Arrange
   const search = 'Beach';
-  const group = ['label', 'desc'];
-  const sort = [['prefix', 'asc'], ['title', 'desc']];
+  const group = ['labelValue', 'desc'];
+  const sort = [['label', 'asc'], ['title', 'desc']];
   const settings = { 'list-view-default:search': search, 'list-view-default:group': group, 'list-view-default:sort': sort };
 
   // Act
@@ -32,4 +32,31 @@ test('falls back for absent or invalid defaults without dropping a valid setting
 
   // Assert
   deepStrictEqual(structuredClone(defaults), expected);
+});
+
+test('keeps the first rule for each saved sort field', () => {
+  // Description: A second rule for the same field cannot break ties, even in the opposite direction.
+  // Arrange
+  const sort = [['label', 'desc'], ['title', 'asc'], ['label', 'asc']];
+  const settings = { 'list-view-default:sort': sort };
+  const expected = [['label', 'desc'], ['title', 'asc']];
+
+  // Act
+  const defaults = readListViewDefaults(settings);
+
+  // Assert
+  deepStrictEqual(structuredClone(defaults.sort), expected);
+});
+
+test('drops retired title-prefix rules without dropping other saved rules', () => {
+  // Description: Existing configurations may still contain the retired sort field.
+  // Arrange
+  const settings = { 'list-view-default:sort': [['prefix', 'asc'], ['title', 'desc']] };
+  const expected = [['title', 'desc']];
+
+  // Act
+  const defaults = readListViewDefaults(settings);
+
+  // Assert
+  deepStrictEqual(structuredClone(defaults.sort), expected);
 });

@@ -42,8 +42,7 @@
   font-size: .875em;
 }
 
-.gmlm-list-tool > summary,
-.gmlm-list-sort > button {
+.gmlm-list-tool > summary {
   border-color: transparent;
   background-color: var(--gmlm-sort-fill, #cef4fa);
   color: var(--gmlm-sort-ink, #004952);
@@ -75,6 +74,14 @@
   transform: rotate(45deg);
 }
 
+.gmlm-list-tool[open] > summary {
+  border-color: currentColor;
+  background-color: #b6e8ef;
+  color: #004952;
+  background-color: light-dark(#b6e8ef, #254750);
+  color: light-dark(#004952, #a4edf4);
+}
+
 .gmlm-list-tool[open] > summary::after {
   transform: rotate(225deg);
 }
@@ -84,14 +91,69 @@
   padding-inline-start: 20px;
 }
 
-.gmlm-list-sort li > * {
-  margin: 3px 4px 3px 0;
-  max-inline-size: 100%;
+.gmlm-list-sort ol:empty {
+  display: none;
 }
 
-.gmlm-list-sort li button {
+.gmlm-list-sort li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gmlm-list-sort li > .gmlm-list-select {
+  min-inline-size: 0;
+}
+
+.gmlm-list-sort :is(.gmlm-add-sort-rule, .gmlm-remove-sort-rule) {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.gmlm-list-sort .gmlm-add-sort-rule {
+  position: relative;
   border-color: transparent;
-  color: var(--gmlm-sort-ink, #006d78);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.gmlm-add-sort-rule::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid #80868b;
+  border-radius: 50%;
+}
+
+.gmlm-list-sort .gmlm-remove-sort-rule {
+  border-color: transparent;
+}
+
+.gmlm-list-sort .gmlm-remove-sort-rule svg {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: currentColor;
+}
+
+.gmlm-list-sort .gmlm-remove-sort-rule:hover {
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.gmlm-list-sort .gmlm-add-sort-rule:disabled {
+  display: none;
+}
+
+.gmlm-add-sort-rule:hover:not(:disabled)::before {
+  border-color: currentColor;
+}
+
+.gmlm-list-sort > .gmlm-add-sort-rule {
+  margin-block-start: 4px;
 }
 
 .gmlm-list-tool :is(summary, button, select):focus-visible {
@@ -99,13 +161,59 @@
   outline-offset: 2px;
 }
 
-.gmlm-list-group-controls select {
+.gmlm-list-group-controls .gmlm-list-select {
   margin: 8px 4px 0 0;
+}
+
+.gmlm-list-select {
+  position: relative;
+  display: inline-flex;
   max-inline-size: 100%;
 }
 
-.gmlm-list-group-controls select:disabled {
+.gmlm-list-select select {
+  appearance: none;
+  font-size: .8125em;
+  min-block-size: 32px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding-inline: 28px 24px;
+  border-color: transparent;
+  border-radius: 8px;
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
+  text-overflow: ellipsis;
+}
+
+.gmlm-list-select select:hover:not(:disabled) {
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.gmlm-list-select :is(svg, .gmlm-list-select-arrow) {
+  position: absolute;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.gmlm-list-select svg {
+  inset-inline-start: 8px;
+  inline-size: 16px;
+  block-size: 16px;
+  fill: currentColor;
+}
+
+.gmlm-list-select-arrow {
+  inset-inline-end: 8px;
+  border-inline: 4px solid transparent;
+  border-block-start: 4px solid currentColor;
+}
+
+.gmlm-list-select select:disabled,
+.gmlm-list-select select:disabled ~ * {
   opacity: .6;
+}
+
+.gmlm-list-select select:disabled {
   cursor: default;
 }
 
@@ -132,19 +240,14 @@
     display: none;
   }
 
-  .gmlm-list-group-controls::details-content,
-  .gmlm-list-sort li {
+  .gmlm-list-group-controls::details-content {
     display: flex;
     align-items: center;
     gap: 8px;
   }
 
-  .gmlm-list-group-controls select,
-  .gmlm-list-sort li > * {
+  .gmlm-list-group-controls .gmlm-list-select {
     margin: 0;
-  }
-
-  .gmlm-list-tool select {
     min-inline-size: 0;
   }
 

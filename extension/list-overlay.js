@@ -165,7 +165,7 @@ function isListMenu(control) {
 function snapshotOverlayRows(rows, field) {
   const existing = new Map(cachedRows.map(entry => [entry.source, entry]));
   const styles = labelsEnabled ? labelStyles : null;
-  const separators = field === 'prefix' ? titleGroupSeparators : field === 'label' ? labelStyles.separators : null;
+  const separators = field === 'prefix' ? titleGroupSeparators : field === 'none' ? null : labelStyles.separators;
   return Array.from(rows, ([source, { title, titleRange }]) => {
     const signature = source.innerHTML;
     const previous = existing.get(source);
@@ -175,7 +175,8 @@ function snapshotOverlayRows(rows, field) {
     if (!reuse) {
       const text = titleRange.toString();
       const titleGroup = field === 'prefix' ? titlePrefixGroup(text, separators) : null;
-      const groups = field === 'label' ? labelPrefixGroups(text, separators) : new Map();
+      const groups = field === 'label' ? labelPrefixGroups(text, separators) :
+        field === 'labelValue' ? labelValueGroups(text, separators) : new Map();
       if (!groups.size) groups.set(titleGroup?.prefix ?? '', titleGroup);
       for (const [name, group] of groups) {
         const clone = makeOverlayRow(source);
@@ -334,8 +335,8 @@ function updateListOverlay(lists) {
     }
   }
   const children = field === 'none' ?
-    sortOverlayRows(matches, sortRules).map(row => row.variants.get('').clone) :
-    renderListGroups(groupListRows(matches, direction, sortRules), field);
+    sortOverlayRows(matches, sortRules, labelStyles.separators).map(row => row.variants.get('').clone) :
+    renderListGroups(groupListRows(matches, direction, sortRules, labelStyles.separators), field);
   replaceListChildren(results, children);
   if (searchBox) {
     const status = searchBox.lastElementChild;

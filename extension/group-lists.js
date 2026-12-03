@@ -37,10 +37,10 @@ function updateListGroup(lists, toolbar) {
     groupBox.className = 'gmlm-list-group-controls gmlm-list-tool';
     const summary = document.createElement('summary');
     summary.textContent = 'Group';
-    const field = listToolSelect('Group by', { none: 'None', prefix: 'Title Prefix', label: 'Label Prefix' });
-    const direction = listToolSelect('Group direction', { asc: 'Ascending', desc: 'Descending' });
+    const field = listToolSelect('Group by', groupFields);
+    const direction = listToolSelect('Group direction', { asc: 'Asc', desc: 'Desc' });
     const [savedField, savedDirection] = listViewState.group ?? [];
-    if (['prefix', 'label'].includes(savedField)) field.value = savedField;
+    if (Object.hasOwn(groupFields, savedField)) field.value = savedField;
     if (savedDirection === 'desc') direction.value = savedDirection;
     direction.disabled = field.value === 'none';
     groupBox.addEventListener('change', event => {
@@ -49,7 +49,7 @@ function updateListGroup(lists, toolbar) {
       void saveListViewState('group', [field.value, direction.value]);
       scheduleCount();
     });
-    groupBox.append(summary, field, direction);
+    groupBox.append(summary, decorateListToolSelect(field), decorateListToolSelect(direction));
     toolbar.insertBefore(groupBox, sortBox ?? null);
   }
   matchListToolStyle(groupBox, lists.newList);
@@ -120,7 +120,16 @@ function labelPrefixGroups(title, separators) {
   return groups;
 }
 
-function groupListRows(rows, direction, sortRules) {
+function labelValueGroups(title, separators) {
+  const groups = new Map();
+  for (const [, label] of title.matchAll(/\[([^[\]]+)\]/g)) {
+    const value = withoutLabelPrefix(label.trim(), separators);
+    if (value) groups.set(value, null);
+  }
+  return groups;
+}
+
+function groupListRows(rows, direction, sortRules, labelSeparators) {
   const groups = new Map();
   for (const row of rows) {
     for (const [name, variant] of row.variants) {
@@ -131,7 +140,7 @@ function groupListRows(rows, direction, sortRules) {
   return Array.from(groups).sort(([left], [right]) => {
     if (!left || !right) return Number(!left) - Number(!right);
     return sortCollator.compare(left, right) * (direction === 'desc' ? -1 : 1);
-  }).map(([name, members]) => [name, sortListRows(members, sortRules)]);
+  }).map(([name, members]) => [name, sortListRows(members, sortRules, labelSeparators)]);
 }
 
 function renderListGroups(groups, mode) {
@@ -152,7 +161,7 @@ function renderListGroups(groups, mode) {
       heading.addEventListener('click', event => {
         event.preventDefault();
         section.open = !section.open;
-        const states = listViewState.groupOpenStates ?? { prefix: [], label: [] };
+        const states = listViewState.groupOpenStates ?? {};
         const updated = new Map(states[mode]);
         updated.set(name, section.open);
         void saveListViewState('groupOpenStates', { ...states, [mode]: [...updated] });

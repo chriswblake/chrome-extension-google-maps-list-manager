@@ -35,24 +35,27 @@ Grouping organizes lists into collapsible sections. **Group lists** is off by de
 
 - **By title prefix:** `Trips / Beach Stops` displays as `Beach Stops` under **Trips**.
 - **By label prefix:** `[food/noodles]` displays as `noodles` under **food**. A list appears once per distinct label prefix.
-- Both modes use `:` and `/` by default. Change title or label separators separately in [settings](settings-page.md). Saved titles stay unchanged.
-- Lists without a matching prefix appear in **Ungrouped**, after the named groups in either direction.
+- **By label value:** `[food/noodles]` and `[noodles]` both group under **noodles**. A list appears once per distinct label value. Grouping by value does not change the displayed labels.
+- All modes use `:` and `/` by default. Change title or label separators separately in [settings](settings-page.md). Saved titles stay unchanged.
+- Lists without a matching prefix or value appear in **Ungrouped**, after the named groups in either direction.
 
 1. Turn on **Group lists** in the [toolbar popup](settings-panel.md) or [Options](settings-page.md).
-2. In **Saved > Lists**, open **Group**, choose **Title Prefix** or **Label Prefix**, and choose ascending or descending order.
+2. In **Saved > Lists**, open **Group**, choose **Title Prefix**, **Label Prefix**, or **Label Value**, and choose ascending or descending order.
 3. Groups start collapsed. To change this, open [Defaults](settings-panel.md#set-defaults) and turn on **Expand groups by default**. Select a group heading to override the setting for that group. Your choice is restored after refreshing the same Maps tab.
 4. Choose **None** to return to a flat list.
 
 ## Sort lists
 
-Sort by title, prefix, or label without changing your saved lists. Sorting works with Search and is off by default.
+Sort by title, recency, label value, or label prefix without changing your saved lists. Sorting works with Search and is off by default.
 
-- **Prefix** uses the first `:` or `/` outside brackets. **Label** uses the first bracketed label. Lists without the selected prefix or label sort last for that rule.
+- **Recency** uses the order Google Maps provides, not a separate timestamp. **Desc** keeps that order; **Asc** reverses it. Within a group it uses that group's original list order.
+- **Label Value** uses the first bracketed label, ignoring its optional prefix. **Label Prefix** uses the prefix of that same label. Both follow the configured label separators. Lists missing the selected label value or prefix sort last.
 - Rules run from top to bottom. If grouping is on, rules apply within each group.
+- Each sort field can be used once, even with a different direction. To reuse a field, change or remove its existing rule.
 
 1. Turn on **Sort lists** in the [toolbar popup](settings-panel.md) or [Options](settings-page.md).
-2. In **Saved > Lists**, open **Sort**. Add a rule and choose **Title**, **Prefix**, or **Label**, then choose ascending or descending.
-3. Add another rule to break ties. For example, sort by prefix ascending, then by title descending.
-4. Remove all rules to restore the original order.
+2. In **Saved > Lists**, open **Sort**. Select **+** to add a rule, choose **Title**, **Recency**, **Label Value**, or **Label Prefix**, then choose ascending or descending.
+3. Use **+** beside the last rule's trash icon to add a tie-breaker. For example, sort by label prefix ascending, then by label value descending.
+4. Select a rule's trash icon to remove it. Remove all rules to restore the original order; **+** stays available.
 
-![Sorting by prefix ascending and title descending](images/sort-lists.png)
+![Sorting by label prefix ascending and label value descending](images/sort-lists.png)
