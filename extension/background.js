@@ -1,4 +1,48 @@
-importScripts('list-view-defaults.js');
+importScripts('list-view-defaults.js', 'extension-icons.js');
+
+const extensionIconThemePage = 'extension-icon-theme.html';
+let pendingExtensionIconUpdate = Promise.resolve();
+
+function updateExtensionIcon() {
+  const previousUpdate = pendingExtensionIconUpdate;
+  pendingExtensionIconUpdate = (async () => {
+    await previousUpdate.catch(() => {});
+    const url = chrome.runtime.getURL(extensionIconThemePage);
+    const contexts = await clients.matchAll({ includeUncontrolled: true });
+    if (!contexts.some(context => context.url === url)) {
+      await chrome.offscreen.createDocument({
+        url: extensionIconThemePage,
+        reasons: ['MATCH_MEDIA'],
+        justification: 'Render the selected toolbar icon for the system appearance.'
+      });
+    }
+
+    const settings = await chrome.storage.local.get([
+      extensionIconDesignKey, extensionIconPaletteKey
+    ]);
+    const pixels = await chrome.runtime.sendMessage({ type: 'render-extension-icon', settings });
+    if (!pixels) throw new Error('No icon pixels returned.');
+    await chrome.action.setIcon({ imageData: {
+      16: new ImageData(new Uint8ClampedArray(pixels[0]), 16, 16),
+      32: new ImageData(new Uint8ClampedArray(pixels[1]), 32, 32)
+    } });
+  })();
+  void pendingExtensionIconUpdate.catch(error => console.warn('Could not update the extension icon.', error));
+}
+
+chrome.runtime.onInstalled.addListener(updateExtensionIcon);
+chrome.runtime.onStartup.addListener(updateExtensionIcon);
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && (extensionIconDesignKey in changes || extensionIconPaletteKey in changes)) {
+    updateExtensionIcon();
+  }
+});
+chrome.runtime.onMessage.addListener((message, sender) => {
+  if (message?.type === 'extension-icon-theme-changed' &&
+      sender.url === chrome.runtime.getURL(extensionIconThemePage)) {
+    updateExtensionIcon();
+  }
+});
 
 chrome.runtime.onInstalled.addListener(async () => {
   try {
@@ -83,26 +127,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       }
     } catch {
       sendResponse(null);
-    }
-  })();
-  return true;
-});
-
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  const tabId = sender.tab?.id;
-  const count = message?.count;
-  if (message?.type !== 'list-count' || tabId === undefined || sender.frameId !== 0 ||
-      (count !== null && (!Number.isSafeInteger(count) || count < 0))) {
-    return;
-  }
-
-  (async () => {
-    try {
-      await chrome.action.setBadgeText({ tabId, text: count === null ? '' : String(count) });
-      sendResponse(true);
-    } catch (error) {
-      console.warn('Could not update the list count badge.', error);
-      sendResponse(false);
     }
   })();
   return true;
