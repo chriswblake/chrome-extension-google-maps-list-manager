@@ -6,7 +6,7 @@
 
 It is not affiliated with Google. See the [privacy policy](PRIVACY.md).
 
-## List Management
+### List Management
 
 The **Lists** toolbar puts Search beside **New list**, with Group and Sort side by side below it. Each tool can be enabled or disabled in settings.
 
@@ -33,7 +33,7 @@ The **Lists** toolbar puts Search beside **New list**, with Group and Sort side 
   - By Label Prefix, asc/desc
 
 
-## Contributing
+### Contributing
 
 Contributions are welcome
 
