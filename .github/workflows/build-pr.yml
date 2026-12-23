@@ -49,7 +49,10 @@ jobs:
           const releases = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/releases.json`)).flat();
           // Check only the base version. The PR label is for Actions artifacts, not a release tag.
           checkReleases(version, releases);
-          console.log(`label=v${version}-PR${process.env.PR_NUMBER}`);
+          // Identify the commit being packaged, independent of the workflow run.
+          const { PR_NUMBER, GITHUB_SHA } = process.env;
+          const buildHash = GITHUB_SHA.slice(0, 12);
+          console.log(`label=v${version}-PR${PR_NUMBER}-${buildHash}`);
           NODE
 
       - name: Package CRX and ZIP
