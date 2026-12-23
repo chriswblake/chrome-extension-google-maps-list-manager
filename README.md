@@ -1,5 +1,10 @@
+# Chrome Extension: List Manager for Google Maps
+
 <img width="300px" align="right" src="screenshot.png" />
 
+**List Manager for Google Maps** adds tools to help organize the **Lists** area of Google Maps.
+
+It is not affiliated with Google.
 ## List Management
 
 The **Lists** toolbar puts Search beside **New list**, with Group and Sort side by side below it. Each tool can be enabled or disabled in settings.
