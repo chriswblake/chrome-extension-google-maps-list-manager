@@ -169,6 +169,7 @@ function groupListRows(rows, rules, sortRules, labelSeparators, depth = 0) {
 function renderListGroups(groups) {
   const active = new Set();
   const openStates = listViewState.groupOpenStates ?? {};
+  const singleGroup = groups.length === 1;
   const render = ({ field, name, count, children, rows }, parents) => {
     const path = [...parents, [field, name]];
     const key = JSON.stringify(path);
@@ -194,9 +195,12 @@ function renderListGroups(groups) {
       section.addEventListener('toggle', scheduleCount);
       groupSections.set(key, section);
     }
-    const open = openStates[mode]?.find(([id]) => id === stateKey)?.[1] ?? expandGroupsByDefault;
+    const hideHeading = singleGroup && parents.length === 0;
+    const heading = section.firstElementChild;
+    if (heading.hidden !== hideHeading) heading.hidden = hideHeading;
+    const open = hideHeading || (openStates[mode]?.find(([id]) => id === stateKey)?.[1] ?? expandGroupsByDefault);
     if (section.open !== open) section.open = open;
-    const countNode = section.firstElementChild.lastElementChild;
+    const countNode = heading.lastElementChild;
     const caption = `${count} ${count === 1 ? 'list' : 'lists'}`;
     if (countNode.textContent !== caption) countNode.textContent = caption;
     replaceListChildren(section.lastElementChild, children ? children.map(child => render(child, path)) :

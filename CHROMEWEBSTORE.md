@@ -1,12 +1,12 @@
 # Chrome Web Store Listing — Google Maps List Manager Demo
 
-> Last updated: 2026-12-03 · Draft
+> Last updated: 2026-12-23 · Draft
 
 ## Store listing
 
 **Short description:** Search, group, and sort your saved lists in Google Maps.
 
-**Detailed description:** Find saved lists by title, group related lists, and sort them within Google Maps. Add labels to your list names to make them easier to spot. Customize the Chrome toolbar icon to suit your setup.
+**Detailed description:** Find saved lists by title, group related lists, and sort them within Google Maps. When only one top-level group is visible, see its contents without opening it. Add labels to your list names to make them easier to spot. Customize the Chrome toolbar icon to suit your setup.
 
 **Category:** Productivity
 
@@ -16,6 +16,7 @@
 
 - Store icon: [`extension/icons/pin-and-list/green-light-128.png`](extension/icons/pin-and-list/green-light-128.png).
 - Refresh any screenshot that shows the Chrome toolbar and include the Extension icon settings in the Options screenshot if it is used.
+- Refresh any search screenshot that shows a lone top-level group heading.
 
 ## Permissions justification
 
@@ -36,4 +37,5 @@ List information is processed in the Maps tab. Toolbar icon preferences and othe
 
 | Version | Changes | Status |
 |---|---|---|
+| Unreleased | Hides a lone top-level group heading while keeping subgroup headings and list styling. | Draft |
 | 0.1.0 | Adds customizable toolbar icons with automatic light and dark variants and removes the list-count badge. | Draft |
