@@ -13,6 +13,7 @@ The **Lists** toolbar puts Search beside **New list**, with Group and Sort side 
 - [x] Add a **Defaults** section for the starting Search, Group, and Sort values in each Maps tab.
 
 - [x] Add an open text "Search" box above the list. Searches titles.
+
 - [x] Treat text in brackets or parentheses as labels. Example: `List Name [food](okinawa)`
   - Show labels beside the list name. Keep the saved title unchanged.
   - Set label background colors, icons, and text visibility with exact or wildcard rules. For example, `food` could show a fork icon with text, but `food/noodles` show just a noodles icon.
@@ -31,20 +32,10 @@ The **Lists** toolbar puts Search beside **New list**, with Group and Sort side 
   - By Label Value, asc/desc
   - By Label Prefix, asc/desc
 
-## Extension appearance
-
-- [x] Customize the Chrome toolbar icon in [Options → List management → Config → Extension icon](docs/settings-page.md#extension-icon).
-
-## Docs
-
-- [List Management](docs/list-management.md)
-- [List Styling](docs/list-styling.md)
-- [Settings Page](docs/settings-page.md)
-- [Settings Panel](docs/settings-panel.md)
 
 ## Contributing
 
-Contributions are welcome.
+Contributions are welcome
 
-- Fixes and minor adjustments: Submit a PR directly.
-- New functionality: Create an issue first to get architectural feedback first.
+- For minor adjustments and fixes, please submit a PR directly.
+- For significant changes changes and new functionality, please create an issue first to get architectural feedback.
