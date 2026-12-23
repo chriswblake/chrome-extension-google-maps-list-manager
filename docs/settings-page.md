@@ -13,6 +13,15 @@ Both `:` and `/` are enabled by default, so `Trips: Beach Stops` and `Trips / Be
 1. In **List management → Config → Title prefix separators**, enter one separator per box, up to three characters. Select **+** to add a box. Spaces and square brackets are not allowed.
 2. Use any configured separator between the prefix and name in your list titles.
 
+## Extension icon
+
+Change the icon shown in the Chrome toolbar. The default is **Pin and List** in **Green**. The icon and previews automatically follow the system's light or dark appearance. Requires Chrome 109 or later.
+
+1. In **Options → List management → Config → Extension icon**, choose from the single row of color swatches: **Gray**, **Red**, **Orange**, **Yellow**, **Green**, **Blue**, or **Purple**. All five previews update to show that palette.
+2. Select **Pin and List**, **Map Index**, **List Finder**, **Lens Frame**, or **Search Panel**. The selected icon's name is highlighted; the artwork stays unframed. A ring marks the selected color swatch. Your choices are saved automatically and applied to the toolbar.
+
+![Extension icon settings showing all seven palettes in one row and five unframed icon previews](images/settings-extension-icon.png)
+
 ## Configure label style rules
 
 Label style rules match the full label text, without brackets or parentheses, even when a label hides its prefix. See [Style labels](list-styling.md#style-labels) for matching examples.

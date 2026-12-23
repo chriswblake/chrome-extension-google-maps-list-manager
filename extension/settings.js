@@ -8,6 +8,9 @@ const sectionButtons = document.querySelectorAll('nav button');
 const defaultFields = document.querySelector('#gmlm-default-fields');
 const defaultSearch = document.querySelector('#gmlm-default-search');
 const defaultRuleTemplate = document.querySelector('#gmlm-default-rule');
+const extensionIconSection = document.querySelector('.gmlm-extension-icon');
+const extensionIconPaletteChoices = document.querySelector('#gmlm-extension-icon-palettes');
+const extensionIconDesignChoices = document.querySelector('#gmlm-extension-icon-designs');
 const iconPicker = document.querySelector('#icon-picker');
 const iconLibraries = document.querySelector('#icon-libraries');
 const iconSearch = document.querySelector('#icon-search');
@@ -23,6 +26,8 @@ let iconLibrary;
 let draggedRule;
 let dropRule;
 let labelPrefixSeparators = defaultPrefixSeparators;
+let extensionIconSettings;
+let extensionIconSources;
 
 async function loadSetting() {
   try {
@@ -48,11 +53,78 @@ async function loadSetting() {
     loadDefaultRules('group', groupFields, group);
     loadDefaultRules('sort', sortFields, sort);
     defaultFields.disabled = false;
+    await loadExtensionIconChoices();
   } catch {
     errorMessage.textContent = 'Could not load settings.';
     errorMessage.hidden = false;
   }
 }
+
+async function loadExtensionIconChoices() {
+  extensionIconSources = Object.fromEntries(await Promise.all(
+    Object.keys(extensionIconDesigns).map(async design => [design, await loadExtensionIconSource(design)])
+  ));
+  function addChoice(fieldset, key, value, text, preview) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.className = 'sr-only';
+    input.name = key;
+    input.value = value;
+    const name = document.createElement('span');
+    name.className = 'gmlm-extension-icon-name';
+    name.textContent = text;
+    label.append(input, preview, name);
+    fieldset.lastElementChild.append(label);
+  }
+
+  for (const [palette, colors] of Object.entries(extensionIconPalettes)) {
+    const swatch = document.createElement('span');
+    swatch.className = 'gmlm-extension-icon-swatch';
+    swatch.style.setProperty('--swatch', colors.light[0]);
+    swatch.style.setProperty('--dark-swatch', colors.dark[0]);
+    addChoice(extensionIconPaletteChoices, extensionIconPaletteKey, palette,
+      palette[0].toUpperCase() + palette.slice(1), swatch);
+  }
+  for (const [design, name] of Object.entries(extensionIconDesigns)) {
+    const picture = document.createElement('picture');
+    const dark = document.createElement('source');
+    dark.media = '(prefers-color-scheme: dark)';
+    const preview = document.createElement('img');
+    preview.alt = '';
+    preview.width = preview.height = 32;
+    picture.append(dark, preview);
+    addChoice(extensionIconDesignChoices, extensionIconDesignKey, design, name, picture);
+  }
+  const settings = await chrome.storage.local.get([extensionIconDesignKey, extensionIconPaletteKey]);
+  renderExtensionIconChoices(readExtensionIcon(settings));
+  extensionIconPaletteChoices.disabled = extensionIconDesignChoices.disabled = false;
+}
+
+function renderExtensionIconChoices(settings) {
+  extensionIconSettings = settings;
+  for (const input of extensionIconPaletteChoices.querySelectorAll('input')) {
+    input.checked = input.value === settings.palette;
+  }
+  for (const picture of extensionIconDesignChoices.querySelectorAll('picture')) {
+    const input = picture.previousElementSibling;
+    input.checked = input.value === settings.design;
+    const source = extensionIconSources[input.value];
+    picture.firstElementChild.srcset = extensionIconDataUrl(source, settings.palette, 'dark');
+    picture.lastElementChild.src = extensionIconDataUrl(source, settings.palette, 'light');
+  }
+}
+
+extensionIconSection.addEventListener('change', async ({ target }) => {
+  try {
+    await chrome.storage.local.set({ [target.name]: target.value });
+    errorMessage.hidden = true;
+  } catch {
+    renderExtensionIconChoices(extensionIconSettings);
+    errorMessage.textContent = 'Could not save your extension icon.';
+    errorMessage.hidden = false;
+  }
+});
 
 async function saveListDefault(field, value) {
   try {
@@ -133,6 +205,14 @@ for (const button of sectionButtons) {
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
+  const design = changes[extensionIconDesignKey];
+  const palette = changes[extensionIconPaletteKey];
+  if (extensionIconSettings && (design || palette)) {
+    renderExtensionIconChoices(readExtensionIcon({
+      [extensionIconDesignKey]: design ? design.newValue : extensionIconSettings.design,
+      [extensionIconPaletteKey]: palette ? palette.newValue : extensionIconSettings.palette
+    }));
+  }
   for (const toggle of toggles) {
     const change = changes[toggle.dataset.setting];
     if (change) toggle.checked = change.newValue === true;
