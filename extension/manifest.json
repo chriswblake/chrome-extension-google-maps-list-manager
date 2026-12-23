@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Google Maps List Manager Demo",
+  "name": "List Manager for Google Maps",
   "version": "0.1.0",
   "description": "Search, group, and sort your saved lists in Google Maps.",
   "minimum_chrome_version": "109",
@@ -16,7 +16,7 @@
     "open_in_tab": true
   },
   "action": {
-    "default_title": "Google Maps List Manager Demo",
+    "default_title": "List Manager for Google Maps",
     "default_icon": {
       "16": "icons/pin-and-list/green-light-16.png",
       "32": "icons/pin-and-list/green-light-32.png"
