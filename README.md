@@ -11,8 +11,8 @@ It is not affiliated with Google. See the [privacy policy](PRIVACY.md).
 > [!IMPORTANT]
 > This is not available on the Chrome Web Store.
 
-This is still pre-release, as such no prebuilt version is available.
-Development builds are however on the pull requests.
+This is still pre-release, as such prebuilt versions are not available.
+Development builds are available on the pull requests.
 
 ### List Management
 
