@@ -6,6 +6,14 @@
 
 It is not affiliated with Google. See the [privacy policy](PRIVACY.md).
 
+### How to Use
+
+> [!IMPORTANT]
+> This is not available on the Chrome Web Store.
+
+This is still pre-release, as such no prebuilt version is available.
+Development builds are however on the pull requests.
+
 ### List Management
 
 The **Lists** toolbar puts Search beside **New list**, with Group and Sort side by side below it. Each tool can be enabled or disabled in settings.
