@@ -47,6 +47,7 @@ Grouping organizes lists into collapsible sections. It is off by default and wor
 - **By label value:** `[food/noodles]` and `[noodles]` both group under **noodles**. A list appears once per distinct label value. Grouping by value does not change the displayed labels.
 - All modes use `:` and `/` by default. Change title or label separators separately in [settings](settings-page.md). Saved titles stay unchanged.
 - Lists without a matching prefix or value appear in **Ungrouped**, after the named groups in either direction.
+- When only one top-level group is visible, such as after a search, its heading is hidden and its contents are shown. Subgroups keep their headings and expand or collapse as usual. Individual lists keep their normal grouped styling.
 
 1. In **List management → Features**, turn on **Enable grouping**.
 2. In **Saved > Lists**, open **Group** and select **+**. Choose **Title Prefix**, **Label Prefix**, or **Label Value** and a direction.

@@ -19,6 +19,7 @@ The **Lists** toolbar puts Search beside **New list**, with Group and Sort side 
   - by label prefix, asc/desc
   - add multiple grouping rules to create nested sections.
   - Sorting applies within a single group.
+  - [x] Hide the top-level heading when only one group is visible. Keep subgroup headings and list styling unchanged.
 
 - [x]  Sort lists - Apply 1 or more layers of sorting. Example: `by label prefix (asc) then label value (desc)`
   - Alphabetically, asc/desc

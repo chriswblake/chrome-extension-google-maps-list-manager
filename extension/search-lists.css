@@ -249,6 +249,10 @@
   margin-inline-start: 16px;
 }
 
+.gmlm-list-group > summary[hidden] {
+  display: none;
+}
+
 .gmlm-list-group > summary {
   display: flex;
   align-items: center;
