@@ -1,6 +1,4 @@
-# Chrome Extension: Google Maps List Manager
-
-**Google Maps List Manager** is a Chrome extension for adding basic organization functionality to the **Lists** area of Google Maps (since it has none).
+<img width="300px" align="right" src="screenshot.png" />
 
 ## List Management
 
