@@ -1,17 +1,32 @@
 # List Management
 
-The Lists toolbar puts **Search** beside **New list**, with **Group** and **Sort** side by side below it when enabled. Opening either one closes the other. When expanded, the field and direction sit on the same line.
+Due to the limited data areas of Google Maps, all data is effectively stored withing the list title.
 
-1. Enable the tools you want in [settings](settings-page.md).
-2. In Google Maps, open **Lists** in the left panel.
+There are 2 basic ideas. Everything is optional.
 
-The first time you open **Saved > Lists** in a tab, it starts with the [saved defaults](settings-panel.md#set-defaults). If you haven't set any, it starts with a blank search, no grouping, and no sort rules. Toolbar changes stay in that tab when you refresh or reopen **Saved** and do not change the defaults.
+- Title prefixes/values
+- Label prefixes/values
 
-Search, Group, Sort, and list labels affect only **Lists**. You can still create lists, use list menus, and switch to **Labeled** or **Maps**. Turn off all four tools to return to the standard Google Maps Lists view.
+Here is an example list.
 
-## Search list titles
+```food/coffee (jp/okinawa)```
 
-**Search** filters list titles as you type. It matches parts of titles without regard to capitalization. Search is off by default.
+- The title prefix is `food`
+- The title value is `coffee`
+- The label prefix is `jp` (for Japan)
+- The label value is `okinawa`.
+
+With all features enabled, this display like this.
+
+<img alt="example of titles and labels" width="350px" src="images/list-title-and-label-example.png">
+
+## Search
+
+<img alt="search lists" width="350px" src="images/search-list-titles.png">
+
+The **Search** box filters lists by titls as you type. 
+
+Example search syntax:
 
 | Search | Matches titles that… |
 | --- | --- |
@@ -22,53 +37,50 @@ Search, Group, Sort, and list labels affect only **Lists**. You can still create
 | `osaka,kyoto food` | Contain `food` and at least one of `osaka` or `kyoto`. |
 | `osaka -coffee,food` | Contain `osaka` and neither `coffee` nor `food`. |
 
-1. In **List management → Features**, turn on **Enable general search**.
-2. In Google Maps, open **Saved > Lists**.
-3. Type part of a title in the search box. Its placeholder shows how many lists are loaded.
-4. Clear the box to show all lists again.
+## Labels
 
-## Add labels
+Labels are indicated by putting the text in brackets or parenthesis. Multiple labels are allowed. These can be used by the Grouping and Sorting tools. 
 
-Show text in square brackets or parentheses as labels aligned to the right of each list title, without changing the saved title. Both formats work with label styling, grouping, and sorting.
-
-- A title can have several labels, such as `food`, `food/noodles`, or `c:okinawa`.
-- Empty or unmatched brackets and parentheses stay in the displayed title.
+Examples: `[japan]`, `[food/noodles]`, `(food/noodles)`
 
 1. In **List management → Features**, turn on **Enable labels**.
-2. Edit a list title in Google Maps. Put each label in its own pair of brackets or parentheses, as in `Beach Stops [food](c:okinawa)`.
-3. Open **Saved > Lists** to see the labels. To change their appearance, see [Style labels](list-styling.md#style-labels).
+2. Edit a list title in Google Maps. Put each label in its own pair of brackets or parentheses, as in `Beach Stops [food](okinawa)`.
+3. Open **Saved > Lists** to see the labels.
 
-## Group lists
+### Label Styles
 
-Grouping organizes lists into collapsible sections. It is off by default and works with Search and Sort.
+Labels use the background color and icon from the first matching rule. Unmatched labels use the default style.
 
-- **By title prefix:** `Trips / Beach Stops` displays as `Beach Stops` under **Trips**.
-- **By label prefix:** `[food/noodles]` displays as `noodles` under **food**. A list appears once per distinct label prefix.
-- **By label value:** `[food/noodles]` and `[noodles]` both group under **noodles**. A list appears once per distinct label value. Grouping by value does not change the displayed labels.
-- All modes use `:` and `/` by default. Change title or label separators separately in [settings](settings-page.md). Saved titles stay unchanged.
-- Lists without a matching prefix or value appear in **Ungrouped**, after the named groups in either direction.
-- When only one top-level group is visible, such as after a search, its heading is hidden and its contents are shown. Subgroups keep their headings and expand or collapse as usual. Individual lists keep their normal grouped styling.
+- **Exact match:** `food` can use a food icon; `food/noodles` can use a noodles icon. Rules match the whole label, without brackets, and ignore capitalization.
+- **Wildcard match:** `*` matches any number of characters. Use separate rules for `c:*` and `city:*` to give both the same city icon.
+- **Show prefix:** On by default for new rules. Turn it off to show only the value after the first [label prefix separator](settings-page.md#change-label-prefix-separators). For example, `[city:Okinawa]` and `[city/Okinawa]` both display as `Okinawa`. Labels without a prefix and value stay unchanged, and existing rules keep their behavior. The saved title never changes.
+- **Show Value:** On by default. Turn it off for an icon-only label. If the rule has no icon, the label keeps its text.
+
+1. In **List management → Features**, turn on **Enable labels**, then open [Label styling](settings-page.md#configure-label-style-rules).
+2. Select **+ Add style**, enter a pattern, and choose a **Background color** and icon. Turn off **Show prefix** to show only the value, or turn off **Show Value** for an icon-only label. Put specific rules above broader ones.
+3. Open **Lists** in Google Maps to see the styled labels.
+
+![Label styles and their previews in the extension settings](images/configure-label-style-rules.png)
+
+## Grouped lists
+
+Grouping organizes lists into collapsible sections.
+
+<img alt="group controls" width="350px" src="images/list-group-controls.png">
+
+<img alt="grouped lists" width="350px" src="images/grouped-lists-example.png">
 
 1. In **List management → Features**, turn on **Enable grouping**.
-2. In **Saved > Lists**, open **Group** and select **+**. Choose **Title Prefix**, **Label Prefix**, or **Label Value** and a direction.
-3. Groups start collapsed. To change this, open [Defaults](settings-panel.md#set-defaults) and turn on **Expand all**. Select a group heading to override the setting for that group. Your choice is restored after refreshing the same Maps tab.
-4. Add another rule to nest groups inside the previous level. Use each field only once. If you use both **Label Prefix** and **Label Value**, they come from the same label. Sort rules apply within the innermost groups.
-5. Remove all grouping rules to return to a flat list.
-
-![Label values nested under their label prefixes](images/nested-grouping.png)
+2. In **Saved > Lists**, open **Group** and select the desired grouping.
+3. Add additional groupings for additional nested groups.
 
 ## Sort lists
 
-Sort by title, recency, label value, or label prefix without changing your saved lists. Sorting works with Search and is off by default.
+Sorting changes the display order of the lists. 
 
-- **Recency** uses the order Google Maps provides, not a separate timestamp. **Desc** keeps that order; **Asc** reverses it. Within a group it uses that group's original list order.
-- **Label Value** uses the first label, ignoring its optional prefix. **Label Prefix** uses the prefix of that same label. Both follow the configured label separators. Lists missing the selected label value or prefix sort last.
-- Rules run from top to bottom. If grouping is on, rules apply within each group.
-- Each sort field can be used once, even with a different direction. To reuse a field, change or remove its existing rule.
+<img alt="sort controls" width="350px" src="images/list-sort-controls.png">
+<img alt="alphabetical sorted list" width="350px" src="images/alphabetically-sorted-lists.png">
 
 1. In **List management → Features**, turn on **Enable sorting**.
-2. In **Saved > Lists**, open **Sort**. Select **+** to add a rule, choose **Title**, **Recency**, **Label Value**, or **Label Prefix**, then choose ascending or descending.
-3. Use **+** beside the last rule's trash icon to add a tie-breaker. For example, sort by label prefix ascending, then by label value descending.
-4. Select a rule's trash icon to remove it. Remove all rules to restore the original order; **+** stays available.
-
-![Sorting by label prefix ascending and label value descending](images/sort-lists.png)
+2. In **Saved > Lists**, open **Sort** and select the desired sorting.
+3. Add additional sorting for entries that might have duplicates.
