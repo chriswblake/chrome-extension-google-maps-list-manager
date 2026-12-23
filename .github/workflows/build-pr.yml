@@ -103,8 +103,16 @@ jobs:
         with:
           header: pr-build
           message: |
-            **Latest successful extension build: `${{ needs.test-build.outputs.version }}`**
+            **Latest extension build: `${{ needs.test-build.outputs.version }}`**
 
-            [Download CRX](${{ needs.test-build.outputs.crx-url }}) · [Download ZIP](${{ needs.test-build.outputs.zip-url }})
+            [![Download CRX](https://img.shields.io/badge/%E2%AC%87%20Download-CRX-brightgreen)](${{ needs.test-build.outputs.crx-url }})
+            [![Download ZIP](https://img.shields.io/badge/%E2%AC%87%20Download-ZIP-brightgreen)](${{ needs.test-build.outputs.zip-url }})
 
-            If Chrome blocks the CRX, extract the ZIP and use **Load unpacked** in `chrome://extensions` with Developer mode enabled.
+            ### How to Use
+            1. Open **Chrome Extension Settings** or `chrome://extensions` in the address bar.
+            2. If needed, enable [Developer mode](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world) for Google Chrome.
+            3. Download the Zip file. Unpack it to a stable location.
+            4. Select the  **Load unpacked** button.
+
+            > [!NOTE]
+            > The `.CRX` file is for reference. This is not published to the Chrome Web Store, so it will be blocked.
